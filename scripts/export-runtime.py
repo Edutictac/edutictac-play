@@ -9,8 +9,8 @@ import subprocess
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ["server.py", "recursos.py", "playcore", "public", "h5p-libraries",
-           "requirements.txt", "Dockerfile", "NOTICES.md", "LICENSE"]
+RUNTIME = ["server.py", "recursos.py", "playcore", "src", "public", "h5p-libraries",
+           "requirements.txt", "Dockerfile", ".dockerignore", "NOTICES.md", "LICENSE"]
 
 
 def git(*args):

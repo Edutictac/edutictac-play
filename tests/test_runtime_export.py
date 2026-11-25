@@ -16,9 +16,9 @@ def repository(tmp_path):
     script = root / "scripts" / "export-runtime.py"
     script.parent.mkdir()
     shutil.copyfile(Path(__file__).parents[1] / "scripts" / script.name, script)
-    for name in ["server.py", "recursos.py", "requirements.txt", "Dockerfile", "NOTICES.md", "LICENSE"]:
+    for name in ["server.py", "recursos.py", "requirements.txt", "Dockerfile", ".dockerignore", "NOTICES.md", "LICENSE"]:
         (root / name).write_text("fixture\n")
-    for name in ["playcore", "public", "h5p-libraries"]:
+    for name in ["playcore", "src", "public", "h5p-libraries"]:
         (root / name).mkdir()
         (root / name / "fixture.txt").write_text("runtime\n")
     (root / ".gitignore").write_text(".env\ndata/\n")
@@ -39,7 +39,7 @@ def test_runtime_archive_contains_only_committed_service_and_revision(repository
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     with tarfile.open(output) as archive:
         names = set(archive.getnames())
-        assert {"server.py", "public/fixture.txt", "UPSTREAM.json"} <= names
+        assert {"server.py", "src/fixture.txt", "public/fixture.txt", ".dockerignore", "UPSTREAM.json"} <= names
         assert not names.intersection({".env", ".gitignore", "scripts/export-runtime.py", "data/activity.json"})
         assert json.load(archive.extractfile("UPSTREAM.json"))["revision"] == revision
 
