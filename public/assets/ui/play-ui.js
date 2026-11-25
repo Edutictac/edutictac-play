@@ -2789,7 +2789,7 @@ function no(e) {
 function ro(e) {
 	return T(e) ? document.querySelector(e) : e;
 }
-// services/play/src/model.js
+// src/model.js
 var io = [
 	"multiple-choice",
 	"true-false",
@@ -3010,7 +3010,7 @@ async function ho(e) {
 		r.onload = () => t(r.result), r.onerror = n, r.readAsDataURL(e);
 	});
 }
-// services/play/src/commons.js
+// src/commons.js
 function go(e, t) {
 	let n = new URLSearchParams(location.search), r = "edutictac-play-result-queue", i = n.get("assignment_id") || "", a = n.get("launch_context") || "", o = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2), s = () => {
 		try {
@@ -3098,7 +3098,7 @@ function go(e, t) {
 		flush: u
 	};
 }
-// services/portal/public/assets/language-preference.js
+// public/language-preference.js
 (function() {
 	let e = [
 		"es",
@@ -3141,7 +3141,7 @@ function go(e, t) {
 		remember: a
 	});
 })();
-// services/play/src/usePlay.js
+// src/usePlay.js
 function _o() {
 	let e = location.pathname === "/play" || location.pathname.startsWith("/play/") ? "/play" : "", t = "edutictac-play-draft", n = window.commonsLanguage.read(), r = /* @__PURE__ */ U([
 		"es",
@@ -3607,7 +3607,7 @@ function _o() {
 		onStatement: ae.report
 	};
 }
-// services/play/src/CompoundStep.vue
+// src/CompoundStep.vue
 var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { class: "compound-step-number" }, xo = ["disabled"], So = {
 	key: 0,
 	class: "compound-source"
@@ -7666,7 +7666,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 		])], 64));
 	}
 };
-// services/play/src/main.js
+// src/main.js
 function $u(e) {
 	return to(Qu).mount(e);
 }
