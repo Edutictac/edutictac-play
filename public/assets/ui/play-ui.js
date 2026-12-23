@@ -2998,20 +2998,33 @@ async function po(e) {
 		t.close();
 	}
 }
-var mo = {
+var mo = (e) => new Promise((t, n) => {
+	let r = new FileReader();
+	r.onload = () => t(r.result), r.onerror = n, r.readAsDataURL(e);
+});
+async function ho(e, t = 512) {
+	let n = new Image();
+	n.src = await mo(e), await n.decode();
+	let r = (n.naturalWidth || t) / (n.naturalHeight || t), i = document.createElement("canvas");
+	i.height = t, i.width = Math.max(1, Math.min(2048, Math.round(t * r))), i.getContext("2d").drawImage(n, 0, 0, i.width, i.height);
+	let a = await new Promise((e) => i.toBlob(e, "image/png"));
+	if (!a) throw Error("image");
+	return a;
+}
+var go = {
 	"audio/ogg": "data:audio/ogg",
 	"audio/mpeg": "data:audio/mpeg",
 	"audio/wav": "data:audio/wav"
 };
-async function ho(e) {
-	if (!e || !mo[e.type] || e.size > 262144) throw Error("audio");
+async function _o(e) {
+	if (!e || !go[e.type] || e.size > 262144) throw Error("audio");
 	return await new Promise((t, n) => {
 		let r = new FileReader();
 		r.onload = () => t(r.result), r.onerror = n, r.readAsDataURL(e);
 	});
 }
 // src/commons.js
-function go(e, t) {
+function vo(e, t) {
 	let n = new URLSearchParams(location.search), r = "edutictac-play-result-queue", i = n.get("assignment_id") || "", a = n.get("launch_context") || "", o = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2), s = () => {
 		try {
 			let e = JSON.parse(localStorage.getItem(r) || "[]");
@@ -3142,7 +3155,7 @@ function go(e, t) {
 	});
 })();
 // src/usePlay.js
-function _o() {
+function yo() {
 	let e = location.pathname === "/play" || location.pathname.startsWith("/play/") ? "/play" : "", t = "edutictac-play-draft", n = window.commonsLanguage.read(), r = /* @__PURE__ */ U([
 		"es",
 		"ca",
@@ -3171,7 +3184,7 @@ function _o() {
 	try {
 		A.value = localStorage.getItem("edutictac-play-admin-token") || "", localStorage.removeItem("edutictac-play-admin-token");
 	} catch {}
-	let j = 0, ne = 0, M = 0, re = 0, N = 0, P = !0, ie = "", ae = go(e, (e) => {
+	let j = 0, ne = 0, M = 0, re = 0, N = 0, P = !0, ie = "", ae = vo(e, (e) => {
 		u.value?.id === e && P && (f.value = "resultSaved");
 	}), oe = Ki(() => c.value || m.value > 0), F = Ki(() => ["published", "updated"].includes(u.value?.recursos?.status)), se = Ki(() => a(l.value.type === "compound" ? "compound.editor" : l.value.type === "multiple-choice" ? "editorTitle" : oo[l.value.type] + "Editor"));
 	function ce() {
@@ -3608,10 +3621,10 @@ function _o() {
 	};
 }
 // src/CompoundStep.vue
-var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { class: "compound-step-number" }, xo = ["disabled"], So = {
+var bo = { class: "compound-step" }, xo = { class: "section-heading" }, So = { class: "compound-step-number" }, Co = ["disabled"], wo = {
 	key: 0,
 	class: "compound-source"
-}, Co = ["value", "disabled"], wo = ["value"], To = ["disabled"], Eo = ["disabled"], Do = { class: "compound-details" }, Oo = { key: 0 }, ko = ["value", "disabled"], Ao = { key: 1 }, jo = ["disabled"], Mo = { value: !0 }, No = { value: !1 }, Po = { key: 2 }, Fo = ["disabled"], Io = { key: 3 }, Lo = ["value", "disabled"], Ro = ["value", "disabled"], zo = ["value", "disabled"], Bo = {
+}, To = ["value", "disabled"], Eo = ["value"], Do = ["disabled"], Oo = ["disabled"], ko = { class: "compound-details" }, Ao = { key: 0 }, jo = ["value", "disabled"], Mo = { key: 1 }, No = ["disabled"], Po = { value: !0 }, Fo = { value: !1 }, Io = { key: 2 }, Lo = ["disabled"], Ro = { key: 3 }, zo = ["value", "disabled"], Bo = ["value", "disabled"], Vo = ["value", "disabled"], Ho = {
 	__name: "CompoundStep",
 	props: {
 		step: Object,
@@ -3655,16 +3668,16 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				};
 			}));
 		}
-		return Rn(() => n.step, l, { immediate: !0 }), (t, n) => (J(), Y("article", vo, [
-			X("div", yo, [
-				X("strong", bo, L(e.index + 1) + ".", 1),
+		return Rn(() => n.step, l, { immediate: !0 }), (t, n) => (J(), Y("article", bo, [
+			X("div", xo, [
+				X("strong", So, L(e.index + 1) + ".", 1),
 				X("button", {
 					type: "button",
 					class: "button secondary compound-remove",
 					disabled: e.disabled,
 					onClick: n[0] ||= (e) => r("remove")
-				}, L(e.t("compound.remove")), 9, xo),
-				e.step.sourceActivityId ? (J(), Y("small", So, L(e.t("bank.source")) + ": " + L(e.step.sourceActivityId), 1)) : Q("", !0)
+				}, L(e.t("compound.remove")), 9, Co),
+				e.step.sourceActivityId ? (J(), Y("small", wo, L(e.t("bank.source")) + ": " + L(e.step.sourceActivityId), 1)) : Q("", !0)
 			]),
 			X("label", null, [X("span", null, L(e.t("compound.type")), 1), X("select", {
 				class: "compound-type",
@@ -3674,76 +3687,76 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			}, [(J(!0), Y(q, null, K(W(ao), (t) => (J(), Y("option", {
 				key: t,
 				value: t
-			}, L(e.t(W(oo)[t])), 9, wo))), 128))], 40, Co)]),
+			}, L(e.t(W(oo)[t])), 9, Eo))), 128))], 40, To)]),
 			X("label", null, [X("span", null, L(e.t("compound.stepTitle")), 1), G(X("input", {
 				"onUpdate:modelValue": n[2] ||= (t) => e.step.title = t,
 				class: "compound-title",
 				maxlength: "200",
 				required: "",
 				disabled: e.disabled
-			}, null, 8, To), [[$, e.step.title]])]),
+			}, null, 8, Do), [[$, e.step.title]])]),
 			X("label", null, [X("span", null, L(e.t("compound.stepQuestion")), 1), G(X("textarea", {
 				"onUpdate:modelValue": n[3] ||= (t) => e.step.question = t,
 				class: "compound-question",
 				maxlength: "2000",
 				required: "",
 				disabled: e.disabled
-			}, null, 8, Eo), [[$, e.step.question]])]),
-			X("div", Do, [e.step.type === "multiple-choice" ? (J(), Y("label", Oo, [X("span", null, L(e.t("compound.answers")), 1), X("textarea", {
+			}, null, 8, Oo), [[$, e.step.question]])]),
+			X("div", ko, [e.step.type === "multiple-choice" ? (J(), Y("label", Ao, [X("span", null, L(e.t("compound.answers")), 1), X("textarea", {
 				class: "compound-answers",
 				value: i.value,
 				disabled: e.disabled,
 				onInput: n[4] ||= (e) => d("answers", e.target.value)
-			}, null, 40, ko)])) : e.step.type === "true-false" ? (J(), Y("label", Ao, [X("span", null, L(e.t("correctAnswer")), 1), G(X("select", {
+			}, null, 40, jo)])) : e.step.type === "true-false" ? (J(), Y("label", Mo, [X("span", null, L(e.t("correctAnswer")), 1), G(X("select", {
 				"onUpdate:modelValue": n[5] ||= (t) => e.step.correct = t,
 				class: "compound-correct",
 				disabled: e.disabled
-			}, [X("option", Mo, L(e.t("true")), 1), X("option", No, L(e.t("false")), 1)], 8, jo), [[Wa, e.step.correct]])])) : [
+			}, [X("option", Po, L(e.t("true")), 1), X("option", Fo, L(e.t("false")), 1)], 8, No), [[Wa, e.step.correct]])])) : [
 				"fill-blanks",
 				"drag-text",
 				"mark-words"
-			].includes(e.step.type) ? (J(), Y("label", Po, [X("span", null, L(e.t("compound.text")), 1), G(X("textarea", {
+			].includes(e.step.type) ? (J(), Y("label", Io, [X("span", null, L(e.t("compound.text")), 1), G(X("textarea", {
 				"onUpdate:modelValue": n[6] ||= (t) => e.step.text = t,
 				class: "compound-text",
 				disabled: e.disabled
-			}, null, 8, Fo), [[$, e.step.text]])])) : e.step.type === "matching" ? (J(), Y("label", Io, [X("span", null, L(e.t("compound.pairs")), 1), X("textarea", {
+			}, null, 8, Lo), [[$, e.step.text]])])) : e.step.type === "matching" ? (J(), Y("label", Ro, [X("span", null, L(e.t("compound.pairs")), 1), X("textarea", {
 				class: "compound-pairs",
 				value: a.value,
 				disabled: e.disabled,
 				onInput: n[7] ||= (e) => d("pairs", e.target.value)
-			}, null, 40, Lo)])) : (J(), Y(q, { key: 4 }, [X("label", null, [X("span", null, L(e.t("compound.categories")), 1), X("input", {
+			}, null, 40, zo)])) : (J(), Y(q, { key: 4 }, [X("label", null, [X("span", null, L(e.t("compound.categories")), 1), X("input", {
 				class: "compound-categories",
 				value: o.value,
 				disabled: e.disabled,
 				onInput: n[8] ||= (e) => d("categories", e.target.value)
-			}, null, 40, Ro)]), X("label", null, [X("span", null, L(e.t("compound.items")), 1), X("textarea", {
+			}, null, 40, Bo)]), X("label", null, [X("span", null, L(e.t("compound.items")), 1), X("textarea", {
 				class: "compound-items",
 				value: s.value,
 				disabled: e.disabled,
 				onInput: n[9] ||= (e) => d("items", e.target.value)
-			}, null, 40, zo)])], 64))])
+			}, null, 40, Vo)])], 64))])
 		]));
 	}
-}, Vo = { class: "rebost-head" }, Ho = { class: "eyebrow" }, Uo = { id: "rebostTitle" }, Wo = { class: "muted" }, Go = {
+}, Uo = { class: "rebost-head" }, Wo = { class: "eyebrow" }, Go = { id: "rebostTitle" }, Ko = { class: "muted" }, qo = {
 	key: 0,
 	class: "rebost-sources"
-}, Ko = ["aria-pressed"], qo = ["aria-pressed"], Jo = ["placeholder", "aria-label"], Yo = ["disabled"], Xo = ["aria-label"], Zo = ["aria-pressed"], Qo = ["aria-pressed"], $o = ["aria-pressed"], es = {
+}, Jo = ["aria-pressed"], Yo = ["aria-pressed"], Xo = ["placeholder", "aria-label"], Zo = ["disabled"], Qo = ["aria-label"], $o = ["aria-pressed"], es = ["aria-pressed"], ts = ["aria-pressed"], ns = {
 	key: 2,
 	class: "rebost-bank-head"
-}, ts = { class: "rebost-provider" }, ns = ["value"], rs = { class: "rebost-bank-note" }, is = { key: 0 }, as = { key: 1 }, os = {
+}, rs = { class: "rebost-provider" }, is = ["value"], as = { class: "rebost-bank-note" }, os = { key: 0 }, ss = { key: 1 }, cs = {
 	key: 3,
 	class: "error",
 	role: "alert"
-}, ss = {
+}, ls = {
 	key: 4,
 	class: "library-status"
-}, cs = {
+}, us = {
 	key: 5,
 	class: "library-status"
-}, ls = { class: "rebost-grid" }, us = ["aria-label", "onClick"], ds = { "aria-hidden": "true" }, fs = ["src", "alt"], ps = { class: "rebost-meta" }, ms = {
+}, ds = { class: "rebost-grid" }, fs = ["aria-label", "onClick"], ps = { "aria-hidden": "true" }, ms = ["src", "alt"], hs = { class: "rebost-meta" }, gs = {
 	key: 2,
 	class: "rebost-credit"
-}, hs = ["disabled", "onClick"], gs = { class: "actions" }, _s = ["disabled"], vs = 24, ys = {
+}, _s = ["disabled", "onClick"], vs = { class: "actions" }, ys = ["disabled"], bs = 24, xs = {
 	__name: "RebostPicker",
 	props: {
 		base: {
@@ -3787,7 +3800,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			g.value = !0, _.value = "";
 			let t = new URLSearchParams({
 				collection: c.value,
-				limit: String(vs)
+				limit: String(bs)
 			});
 			o && t.set("type", "sound"), p.value.trim() && t.set("q", p.value.trim()), e && h.value && t.set("cursor", h.value);
 			try {
@@ -3864,7 +3877,9 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				try {
 					let t = s.value === "banks" ? e.content_url : x(e.id), n = await fetch(t);
 					if (!n.ok) throw Error("content");
-					let i = await n.blob(), a;
+					let i = await n.blob();
+					!o && i.type.split(";")[0] === "image/svg+xml" && (i = await ho(i));
+					let a;
 					a = o ? await j(i) : await po(new File([i], e.name || e.title || "rebost", { type: i.type })), r("select", {
 						data: a,
 						credit: s.value === "banks" ? e.credit : S(e),
@@ -3896,10 +3911,10 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			onCancel: Za(M, ["prevent"]),
 			onClick: re
 		}, [
-			X("div", Vo, [X("div", null, [
-				X("p", Ho, L(e.t("rebost.eyebrow")), 1),
-				X("h2", Uo, L(e.t(o ? "rebost.titleSounds" : s.value === "banks" ? "banks.title" : "rebost.titleImages")), 1),
-				X("p", Wo, L(e.t(o ? "rebost.helpSounds" : s.value === "banks" ? "banks.help" : "rebost.helpImages")), 1)
+			X("div", Uo, [X("div", null, [
+				X("p", Wo, L(e.t("rebost.eyebrow")), 1),
+				X("h2", Go, L(e.t(o ? "rebost.titleSounds" : s.value === "banks" ? "banks.title" : "rebost.titleImages")), 1),
+				X("p", Ko, L(e.t(o ? "rebost.helpSounds" : s.value === "banks" ? "banks.help" : "rebost.helpImages")), 1)
 			]), X("button", {
 				ref_key: "closeButton",
 				ref: a,
@@ -3907,18 +3922,18 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "button secondary",
 				onClick: M
 			}, L(e.t("rebost.close")), 513)]),
-			o ? Q("", !0) : (J(), Y("div", Go, [X("button", {
+			o ? Q("", !0) : (J(), Y("div", qo, [X("button", {
 				type: "button",
 				class: "button secondary",
 				"aria-pressed": s.value === "rebost",
 				onClick: n[0] ||= (e) => ee("rebost")
-			}, L(e.t("rebost.sourceRebost")), 9, Ko), e.banks ? (J(), Y("button", {
+			}, L(e.t("rebost.sourceRebost")), 9, Jo), e.banks ? (J(), Y("button", {
 				key: 0,
 				type: "button",
 				class: "button secondary",
 				"aria-pressed": s.value === "banks",
 				onClick: n[1] ||= (e) => ee("banks")
-			}, L(e.t("banks.source")), 9, qo)) : Q("", !0)])),
+			}, L(e.t("banks.source")), 9, Yo)) : Q("", !0)])),
 			X("form", {
 				class: "rebost-filters",
 				onSubmit: Za(O, ["prevent"])
@@ -3927,11 +3942,11 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				type: "search",
 				placeholder: e.t("rebost.searchPlaceholder"),
 				"aria-label": e.t("rebost.search")
-			}, null, 8, Jo), [[$, p.value]]), X("button", {
+			}, null, 8, Xo), [[$, p.value]]), X("button", {
 				class: "button secondary",
 				type: "submit",
 				disabled: g.value
-			}, L(e.t("rebost.search")), 9, Yo)], 32),
+			}, L(e.t("rebost.search")), 9, Zo)], 32),
 			s.value === "rebost" ? (J(), Y("div", {
 				key: 1,
 				class: "rebost-tabs",
@@ -3943,30 +3958,30 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "button secondary",
 				"aria-pressed": c.value === "effects",
 				onClick: n[3] ||= (e) => k("effects")
-			}, L(e.t("rebost.effects")), 9, Zo)) : (J(), Y(q, { key: 1 }, [X("button", {
+			}, L(e.t("rebost.effects")), 9, $o)) : (J(), Y(q, { key: 1 }, [X("button", {
 				type: "button",
 				class: "button secondary",
 				"aria-pressed": c.value === "catalog",
 				onClick: n[4] ||= (e) => k("catalog")
-			}, L(e.t("rebost.catalog")), 9, Qo), X("button", {
+			}, L(e.t("rebost.catalog")), 9, es), X("button", {
 				type: "button",
 				class: "button secondary",
 				"aria-pressed": c.value === "scratch",
 				onClick: n[5] ||= (e) => k("scratch")
-			}, L(e.t("rebost.scratch")), 9, $o)], 64))], 8, Xo)) : (J(), Y("div", es, [X("label", ts, [X("span", null, L(e.t("banks.provider")), 1), G(X("select", {
+			}, L(e.t("rebost.scratch")), 9, ts)], 64))], 8, Qo)) : (J(), Y("div", ns, [X("label", rs, [X("span", null, L(e.t("banks.provider")), 1), G(X("select", {
 				"onUpdate:modelValue": n[6] ||= (e) => u.value = e,
 				onChange: te
 			}, [(J(!0), Y(q, null, K(l.value, (e) => (J(), Y("option", {
 				key: e.id,
 				value: e.id
-			}, L(e.name), 9, ns))), 128))], 544), [[Wa, u.value]])]), X("p", rs, [
+			}, L(e.name), 9, is))), 128))], 544), [[Wa, u.value]])]), X("p", as, [
 				bi(L(e.t("banks.note")) + " ", 1),
-				d.value && !d.value.commercial_use ? (J(), Y("strong", is, L(e.t("banks.nonCommercial")), 1)) : Q("", !0),
-				w().license ? (J(), Y("span", as, " · " + L(w().license), 1)) : Q("", !0)
+				d.value && !d.value.commercial_use ? (J(), Y("strong", os, L(e.t("banks.nonCommercial")), 1)) : Q("", !0),
+				w().license ? (J(), Y("span", ss, " · " + L(w().license), 1)) : Q("", !0)
 			])])),
-			_.value ? (J(), Y("p", os, L(_.value), 1)) : Q("", !0),
-			g.value && !m.value.length ? (J(), Y("p", ss, L(e.t("rebost.loading")), 1)) : !g.value && !_.value && !m.value.length ? (J(), Y("p", cs, L(e.t("rebost.empty")), 1)) : Q("", !0),
-			X("div", ls, [(J(!0), Y(q, null, K(m.value, (t) => (J(), Y("article", {
+			_.value ? (J(), Y("p", cs, L(_.value), 1)) : Q("", !0),
+			g.value && !m.value.length ? (J(), Y("p", ls, L(e.t("rebost.loading")), 1)) : !g.value && !_.value && !m.value.length ? (J(), Y("p", us, L(e.t("rebost.empty")), 1)) : Q("", !0),
+			X("div", ds, [(J(!0), Y(q, null, K(m.value, (t) => (J(), Y("article", {
 				key: t.id,
 				class: "rebost-card"
 			}, [
@@ -3976,28 +3991,28 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "rebost-sound",
 					"aria-label": e.t("rebost.play"),
 					onClick: (e) => A(t)
-				}, [X("span", ds, L(b.value === t.id ? "❚❚" : "▶"), 1), X("span", null, L(t.name), 1)], 8, us)) : (J(), Y("img", {
+				}, [X("span", ps, L(b.value === t.id ? "❚❚" : "▶"), 1), X("span", null, L(t.name), 1)], 8, fs)) : (J(), Y("img", {
 					key: 1,
 					src: s.value === "banks" ? t.thumbnail_url : x(t.id),
 					alt: t.title || t.name,
 					loading: "lazy"
-				}, null, 8, fs)),
-				X("p", ps, L(o ? C(t.duration_ms) : s.value === "banks" ? t.title : t.name), 1),
-				(s.value === "banks" ? t.credit : S(t)) ? (J(), Y("p", ms, L(s.value === "banks" ? t.credit : S(t)), 1)) : Q("", !0),
+				}, null, 8, ms)),
+				X("p", hs, L(o ? C(t.duration_ms) : s.value === "banks" ? t.title : t.name), 1),
+				(s.value === "banks" ? t.credit : S(t)) ? (J(), Y("p", gs, L(s.value === "banks" ? t.credit : S(t)), 1)) : Q("", !0),
 				X("button", {
 					type: "button",
 					class: "button",
 					disabled: !!v.value,
 					onClick: (e) => ne(t)
-				}, L(v.value === t.id ? e.t("rebost.loading") : e.t("rebost.pick")), 9, hs)
+				}, L(v.value === t.id ? e.t("rebost.loading") : e.t("rebost.pick")), 9, _s)
 			]))), 128))]),
-			X("div", gs, [s.value === "rebost" && h.value ? (J(), Y("button", {
+			X("div", vs, [s.value === "rebost" && h.value ? (J(), Y("button", {
 				key: 0,
 				type: "button",
 				class: "button secondary",
 				disabled: g.value,
 				onClick: n[7] ||= (e) => T(!0)
-			}, L(e.t("rebost.more")), 9, _s)) : Q("", !0)]),
+			}, L(e.t("rebost.more")), 9, ys)) : Q("", !0)]),
 			X("audio", {
 				ref_key: "player",
 				ref: y,
@@ -4006,13 +4021,13 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			}, null, 544)
 		], 544));
 	}
-}, bs = { class: "media-field" }, xs = {
+}, Ss = { class: "media-field" }, Cs = {
 	key: 0,
 	class: "media-label"
-}, Ss = ["src"], Cs = ["src"], ws = { class: "media-actions" }, Ts = { class: "button secondary media-upload" }, Es = ["accept"], Ds = {
+}, ws = ["src"], Ts = ["src"], Es = { class: "media-actions" }, Ds = { class: "button secondary media-upload" }, Os = ["accept"], ks = {
 	key: 3,
 	class: "media-credit"
-}, Os = {
+}, As = {
 	__name: "MediaField",
 	props: {
 		kind: {
@@ -4065,7 +4080,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			if (t) {
 				r("busy", 1);
 				try {
-					let e = n.kind === "image" ? await po(t) : await ho(t);
+					let e = n.kind === "image" ? await po(t) : await _o(t);
 					r("update:value", e), r("update:credit", "");
 				} catch {
 					r("error");
@@ -4080,28 +4095,28 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 		function c() {
 			r("update:value", ""), r("update:credit", "");
 		}
-		return (t, n) => (J(), Y("div", bs, [
-			e.label ? (J(), Y("span", xs, L(e.label), 1)) : Q("", !0),
+		return (t, n) => (J(), Y("div", Ss, [
+			e.label ? (J(), Y("span", Cs, L(e.label), 1)) : Q("", !0),
 			e.kind === "image" && e.value ? (J(), Y("img", {
 				key: 1,
 				src: e.value,
 				class: "editor-thumbnail",
 				alt: ""
-			}, null, 8, Ss)) : e.kind === "audio" && e.value ? (J(), Y("audio", {
+			}, null, 8, ws)) : e.kind === "audio" && e.value ? (J(), Y("audio", {
 				key: 2,
 				src: e.value,
 				controls: "",
 				preload: "none"
-			}, null, 8, Cs)) : Q("", !0),
-			X("div", ws, [
-				X("label", Ts, [X("input", {
+			}, null, 8, Ts)) : Q("", !0),
+			X("div", Es, [
+				X("label", Ds, [X("input", {
 					ref_key: "input",
 					ref: i,
 					type: "file",
 					accept: e.kind === "image" ? "image/png,image/jpeg,image/webp" : "audio/ogg,audio/mpeg,audio/wav",
 					hidden: "",
 					onChange: o
-				}, null, 40, Es), X("span", null, L(e.t(e.value ? "media.change" : "media.upload")), 1)]),
+				}, null, 40, Os), X("span", null, L(e.t(e.value ? "media.change" : "media.upload")), 1)]),
 				e.rebost ? (J(), Y("button", {
 					key: 0,
 					type: "button",
@@ -4115,8 +4130,8 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					onClick: c
 				}, L(e.t("media.remove")), 1)) : Q("", !0)
 			]),
-			e.credit ? (J(), Y("small", Ds, L(e.credit), 1)) : Q("", !0),
-			a.value ? (J(), fi(ys, {
+			e.credit ? (J(), Y("small", ks, L(e.credit), 1)) : Q("", !0),
+			a.value ? (J(), fi(xs, {
 				key: 4,
 				base: e.base,
 				t: e.t,
@@ -4134,35 +4149,35 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			])) : Q("", !0)
 		]));
 	}
-}, ks = {
+}, js = {
 	key: 0,
 	id: "answersField"
-}, As = { id: "answers" }, js = ["onUpdate:modelValue", "aria-label"], Ms = { class: "correct" }, Ns = ["checked", "onChange"], Ps = ["aria-label", "onClick"], Fs = ["disabled"], Is = {
+}, Ms = { id: "answers" }, Ns = ["onUpdate:modelValue", "aria-label"], Ps = { class: "correct" }, Fs = ["checked", "onChange"], Is = ["aria-label", "onClick"], Ls = ["disabled"], Rs = {
 	key: 1,
 	id: "truthField"
-}, Ls = { class: "choice" }, Rs = { class: "choice" }, zs = {
+}, zs = { class: "choice" }, Bs = { class: "choice" }, Vs = {
 	key: 2,
 	id: "memoryField"
-}, Bs = { id: "cards" }, Vs = ["onUpdate:modelValue", "aria-label"], Hs = ["aria-label", "onClick"], Us = ["disabled"], Ws = {
+}, Hs = { id: "cards" }, Us = ["onUpdate:modelValue", "aria-label"], Ws = ["aria-label", "onClick"], Gs = ["disabled"], Ks = {
 	key: 3,
 	id: "matchingField"
-}, Gs = { id: "matches" }, Ks = ["onUpdate:modelValue", "aria-label"], qs = ["aria-label", "onClick"], Js = ["disabled"], Ys = { id: "categories" }, Xs = [
+}, qs = { id: "matches" }, Js = ["onUpdate:modelValue", "aria-label"], Ys = ["aria-label", "onClick"], Xs = ["disabled"], Zs = { id: "categories" }, Qs = [
 	"onUpdate:modelValue",
 	"readonly",
 	"aria-label"
-], Zs = ["aria-label", "onClick"], Qs = ["disabled"], $s = { id: "classifyItems" }, ec = ["onUpdate:modelValue", "aria-label"], tc = ["onUpdate:modelValue", "aria-label"], nc = ["value"], rc = ["aria-label", "onClick"], ic = ["disabled"], ac = ["id"], oc = ["id"], sc = {
+], $s = ["aria-label", "onClick"], ec = ["disabled"], tc = { id: "classifyItems" }, nc = ["onUpdate:modelValue", "aria-label"], rc = ["onUpdate:modelValue", "aria-label"], ic = ["value"], ac = ["aria-label", "onClick"], oc = ["disabled"], sc = ["id"], cc = ["id"], lc = {
 	key: 6,
 	id: "findWordsField"
-}, cc = { id: "findWords" }, lc = ["onUpdate:modelValue", "aria-label"], uc = ["aria-label", "onClick"], dc = ["disabled"], fc = {
+}, uc = { id: "findWords" }, dc = ["onUpdate:modelValue", "aria-label"], fc = ["aria-label", "onClick"], pc = ["disabled"], mc = {
 	key: 7,
 	id: "dialogCardsField"
-}, pc = { id: "dialogCards" }, mc = ["onUpdate:modelValue", "aria-label"], hc = ["onUpdate:modelValue", "aria-label"], gc = ["aria-label", "onClick"], _c = ["disabled"], vc = {
+}, hc = { id: "dialogCards" }, gc = ["onUpdate:modelValue", "aria-label"], _c = ["onUpdate:modelValue", "aria-label"], vc = ["aria-label", "onClick"], yc = ["disabled"], bc = {
 	key: 8,
 	id: "crosswordField"
-}, yc = { id: "crosswordWords" }, bc = ["onUpdate:modelValue", "aria-label"], xc = ["onUpdate:modelValue", "aria-label"], Sc = ["aria-label", "onClick"], Cc = ["disabled"], wc = {
+}, xc = { id: "crosswordWords" }, Sc = ["onUpdate:modelValue", "aria-label"], Cc = ["onUpdate:modelValue", "aria-label"], wc = ["aria-label", "onClick"], Tc = ["disabled"], Ec = {
 	key: 9,
 	id: "compoundField"
-}, Tc = { id: "compoundSteps" }, Ec = ["disabled"], Dc = ["disabled"], Oc = { class: "choice" }, kc = {
+}, Dc = { id: "compoundSteps" }, Oc = ["disabled"], kc = ["disabled"], Ac = { class: "choice" }, jc = {
 	__name: "ActivityFields",
 	props: {
 		form: Object,
@@ -4185,9 +4200,9 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				t.category === e ? t.category = 0 : t.category > e && t.category--;
 			}), n.form.type === "ordering" && n.form.categories.forEach((e, t) => e.name = String(t + 1));
 		}
-		return (t, n) => e.form.type === "multiple-choice" ? (J(), Y("fieldset", ks, [
+		return (t, n) => e.form.type === "multiple-choice" ? (J(), Y("fieldset", js, [
 			X("legend", null, L(e.t("answers")), 1),
-			X("div", As, [(J(!0), Y(q, null, K(e.form.answers, (t, r) => (J(), Y("div", {
+			X("div", Ms, [(J(!0), Y(q, null, K(e.form.answers, (t, r) => (J(), Y("div", {
 				key: r,
 				class: "answer-row"
 			}, [
@@ -4196,20 +4211,20 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "answer-text",
 					maxlength: "500",
 					"aria-label": e.t("answers")
-				}, null, 8, js), [[$, t.text]]),
-				X("label", Ms, [X("input", {
+				}, null, 8, Ns), [[$, t.text]]),
+				X("label", Ps, [X("input", {
 					class: "answer-correct",
 					type: "radio",
 					name: "correct",
 					checked: t.correct,
 					onChange: (t) => e.form.answers.forEach((e, t) => e.correct = t === r)
-				}, null, 40, Ns), n[25] ||= X("span", null, "✓", -1)]),
+				}, null, 40, Fs), n[25] ||= X("span", null, "✓", -1)]),
 				X("button", {
 					type: "button",
 					class: "remove",
 					"aria-label": e.t("remove"),
 					onClick: (t) => e.form.answers.splice(r, 1)
-				}, "×", 8, Ps)
+				}, "×", 8, Is)
 			]))), 128))]),
 			X("button", {
 				id: "addAnswer",
@@ -4220,26 +4235,26 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					text: "",
 					correct: !1
 				})
-			}, L(e.t("addAnswer")), 9, Fs)
-		])) : e.form.type === "true-false" ? (J(), Y("fieldset", Is, [
+			}, L(e.t("addAnswer")), 9, Ls)
+		])) : e.form.type === "true-false" ? (J(), Y("fieldset", Rs, [
 			X("legend", null, L(e.t("correctAnswer")), 1),
-			X("label", Ls, [G(X("input", {
+			X("label", zs, [G(X("input", {
 				id: "correctTrue",
 				"onUpdate:modelValue": n[1] ||= (t) => e.form.correct = t,
 				type: "radio",
 				name: "truth",
 				value: !0
 			}, null, 512), [[Ua, e.form.correct]]), X("span", null, L(e.t("true")), 1)]),
-			X("label", Rs, [G(X("input", {
+			X("label", Bs, [G(X("input", {
 				id: "correctFalse",
 				"onUpdate:modelValue": n[2] ||= (t) => e.form.correct = t,
 				type: "radio",
 				name: "truth",
 				value: !1
 			}, null, 512), [[Ua, e.form.correct]]), X("span", null, L(e.t("false")), 1)])
-		])) : e.form.type === "memory" ? (J(), Y("fieldset", zs, [
+		])) : e.form.type === "memory" ? (J(), Y("fieldset", Vs, [
 			X("legend", null, L(e.t("pairs")), 1),
-			X("div", Bs, [(J(!0), Y(q, null, K(e.form.cards, (t, i) => (J(), Y("div", {
+			X("div", Hs, [(J(!0), Y(q, null, K(e.form.cards, (t, i) => (J(), Y("div", {
 				key: i,
 				class: "answer-row memory-row"
 			}, [X("div", null, [
@@ -4248,8 +4263,8 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "card-text",
 					maxlength: "120",
 					"aria-label": e.t("pair")
-				}, null, 8, Vs), [[$, t.text]]),
-				Z(Os, {
+				}, null, 8, Us), [[$, t.text]]),
+				Z(As, {
 					kind: "image",
 					base: e.base,
 					t: e.t,
@@ -4275,7 +4290,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					"onUpdate:value",
 					"onUpdate:credit"
 				]),
-				Z(Os, {
+				Z(As, {
 					kind: "audio",
 					base: e.base,
 					t: e.t,
@@ -4306,7 +4321,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "remove",
 				"aria-label": e.t("remove"),
 				onClick: (t) => e.form.cards.splice(i, 1)
-			}, "×", 8, Hs)]))), 128))]),
+			}, "×", 8, Ws)]))), 128))]),
 			X("button", {
 				id: "addCard",
 				type: "button",
@@ -4319,10 +4334,10 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					audio: "",
 					audioCredit: ""
 				})
-			}, L(e.t("addPair")), 9, Us)
-		])) : e.form.type === "matching" ? (J(), Y("fieldset", Ws, [
+			}, L(e.t("addPair")), 9, Gs)
+		])) : e.form.type === "matching" ? (J(), Y("fieldset", Ks, [
 			X("legend", null, L(e.t("relations")), 1),
-			X("div", Gs, [(J(!0), Y(q, null, K(e.form.pairs, (t, i) => (J(), Y("div", {
+			X("div", qs, [(J(!0), Y(q, null, K(e.form.pairs, (t, i) => (J(), Y("div", {
 				key: i,
 				class: "answer-row matching-row"
 			}, [(J(), Y(q, null, K(["left", "right"], (i) => X("div", { key: i }, [G(X("input", {
@@ -4330,7 +4345,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: ge("match-" + i),
 				maxlength: "120",
 				"aria-label": e.t(i)
-			}, null, 10, Ks), [[$, t[i]]]), Z(Os, {
+			}, null, 10, Js), [[$, t[i]]]), Z(As, {
 				kind: "image",
 				base: e.base,
 				t: e.t,
@@ -4360,7 +4375,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "remove",
 				"aria-label": e.t("remove"),
 				onClick: (t) => e.form.pairs.splice(i, 1)
-			}, "×", 8, qs)]))), 128))]),
+			}, "×", 8, Ys)]))), 128))]),
 			X("button", {
 				id: "addMatch",
 				type: "button",
@@ -4374,14 +4389,14 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					rightImage: "",
 					rightImageCredit: ""
 				})
-			}, L(e.t("addRelation")), 9, Js)
+			}, L(e.t("addRelation")), 9, Xs)
 		])) : ["classify", "ordering"].includes(e.form.type) ? (J(), Y("fieldset", {
 			key: 4,
 			id: "classifyField",
 			class: ge({ "ordering-mode": e.form.type === "ordering" })
 		}, [
 			X("legend", null, L(e.t(e.form.type === "ordering" ? "positions" : "categories")), 1),
-			X("div", Ys, [(J(!0), Y(q, null, K(e.form.categories, (t, n) => (J(), Y("div", {
+			X("div", Zs, [(J(!0), Y(q, null, K(e.form.categories, (t, n) => (J(), Y("div", {
 				key: n,
 				class: "answer-row"
 			}, [G(X("input", {
@@ -4390,21 +4405,21 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				maxlength: "120",
 				readonly: e.form.type === "ordering",
 				"aria-label": e.t("category")
-			}, null, 8, Xs), [[$, t.name]]), X("button", {
+			}, null, 8, Qs), [[$, t.name]]), X("button", {
 				type: "button",
 				class: "remove",
 				"aria-label": e.t("remove"),
 				onClick: (e) => i(n)
-			}, "×", 8, Zs)]))), 128))]),
+			}, "×", 8, $s)]))), 128))]),
 			X("button", {
 				id: "addCategory",
 				type: "button",
 				class: "button secondary",
 				disabled: e.form.categories.length >= 12,
 				onClick: n[11] ||= (t) => e.form.categories.push({ name: e.form.type === "ordering" ? String(e.form.categories.length + 1) : "" })
-			}, L(e.t(e.form.type === "ordering" ? "addPosition" : "addCategory")), 9, Qs),
+			}, L(e.t(e.form.type === "ordering" ? "addPosition" : "addCategory")), 9, ec),
 			X("legend", null, L(e.t(e.form.type === "ordering" ? "steps" : "items")), 1),
-			X("div", $s, [(J(!0), Y(q, null, K(e.form.items, (t, i) => (J(), Y("div", {
+			X("div", tc, [(J(!0), Y(q, null, K(e.form.items, (t, i) => (J(), Y("div", {
 				key: i,
 				class: "answer-row classify-row"
 			}, [
@@ -4413,7 +4428,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "classify-text",
 					maxlength: "120",
 					"aria-label": e.t("item")
-				}, null, 8, ec), [[$, t.text]]), Z(Os, {
+				}, null, 8, nc), [[$, t.text]]), Z(As, {
 					kind: "image",
 					base: e.base,
 					t: e.t,
@@ -4446,7 +4461,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				}, [(J(!0), Y(q, null, K(e.form.categories, (t, n) => (J(), Y("option", {
 					key: n,
 					value: n
-				}, L(t.name || e.t("category") + " " + (n + 1)), 9, nc))), 128))], 8, tc), [[
+				}, L(t.name || e.t("category") + " " + (n + 1)), 9, ic))), 128))], 8, rc), [[
 					Wa,
 					t.category,
 					void 0,
@@ -4457,7 +4472,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "remove",
 					"aria-label": e.t("remove"),
 					onClick: (t) => e.form.items.splice(i, 1)
-				}, "×", 8, rc)
+				}, "×", 8, ac)
 			]))), 128))]),
 			X("button", {
 				id: "addClassifyItem",
@@ -4470,7 +4485,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					image: "",
 					imageCredit: ""
 				})
-			}, L(e.t(e.form.type === "ordering" ? "addStep" : "addItem")), 9, ic)
+			}, L(e.t(e.form.type === "ordering" ? "addStep" : "addItem")), 9, oc)
 		], 2)) : [
 			"fill-blanks",
 			"drag-text",
@@ -4492,11 +4507,11 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				}[e.form.type] + "Text",
 				"onUpdate:modelValue": n[15] ||= (t) => e.form.text = t,
 				maxlength: "5000"
-			}, null, 8, oc), [[$, e.form.text]]),
+			}, null, 8, cc), [[$, e.form.text]]),
 			X("small", null, L(e.t("fillHint")), 1)
-		], 8, ac)) : e.form.type === "find-words" ? (J(), Y("fieldset", sc, [
+		], 8, sc)) : e.form.type === "find-words" ? (J(), Y("fieldset", lc, [
 			X("legend", null, L(e.t("findWordsList")), 1),
-			X("div", cc, [(J(!0), Y(q, null, K(e.form.words, (t, n) => (J(), Y("div", {
+			X("div", uc, [(J(!0), Y(q, null, K(e.form.words, (t, n) => (J(), Y("div", {
 				key: n,
 				class: "answer-row"
 			}, [G(X("input", {
@@ -4504,22 +4519,22 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "find-word",
 				maxlength: "15",
 				"aria-label": e.t("findWordsPlaceholder")
-			}, null, 8, lc), [[$, e.form.words[n]]]), X("button", {
+			}, null, 8, dc), [[$, e.form.words[n]]]), X("button", {
 				type: "button",
 				class: "remove",
 				"aria-label": e.t("remove"),
 				onClick: (t) => e.form.words.splice(n, 1)
-			}, "×", 8, uc)]))), 128))]),
+			}, "×", 8, fc)]))), 128))]),
 			X("button", {
 				id: "addFindWord",
 				type: "button",
 				class: "button secondary",
 				disabled: e.form.words.length >= 12,
 				onClick: n[16] ||= (t) => e.form.words.push("")
-			}, L(e.t("addWord")), 9, dc)
-		])) : e.form.type === "dialog-cards" ? (J(), Y("fieldset", fc, [
+			}, L(e.t("addWord")), 9, pc)
+		])) : e.form.type === "dialog-cards" ? (J(), Y("fieldset", mc, [
 			X("legend", null, L(e.t("dialogCardsList")), 1),
-			X("div", pc, [(J(!0), Y(q, null, K(e.form.cards, (t, i) => (J(), Y("div", {
+			X("div", hc, [(J(!0), Y(q, null, K(e.form.cards, (t, i) => (J(), Y("div", {
 				key: i,
 				class: "answer-row dialog-row"
 			}, [X("div", null, [
@@ -4528,14 +4543,14 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "dialog-front",
 					maxlength: "500",
 					"aria-label": e.t("dialogFront")
-				}, null, 8, mc), [[$, t.front]]),
+				}, null, 8, gc), [[$, t.front]]),
 				G(X("input", {
 					"onUpdate:modelValue": (e) => t.back = e,
 					class: "dialog-back",
 					maxlength: "500",
 					"aria-label": e.t("dialogBack")
-				}, null, 8, hc), [[$, t.back]]),
-				Z(Os, {
+				}, null, 8, _c), [[$, t.back]]),
+				Z(As, {
 					kind: "audio",
 					base: e.base,
 					t: e.t,
@@ -4566,7 +4581,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "remove",
 				"aria-label": e.t("remove"),
 				onClick: (t) => e.form.cards.splice(i, 1)
-			}, "×", 8, gc)]))), 128))]),
+			}, "×", 8, vc)]))), 128))]),
 			X("button", {
 				id: "addDialogCard",
 				type: "button",
@@ -4578,10 +4593,10 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					audio: "",
 					audioCredit: ""
 				})
-			}, L(e.t("addDialogCard")), 9, _c)
-		])) : e.form.type === "crossword" ? (J(), Y("fieldset", vc, [
+			}, L(e.t("addDialogCard")), 9, yc)
+		])) : e.form.type === "crossword" ? (J(), Y("fieldset", bc, [
 			X("legend", null, L(e.t("crosswordList")), 1),
-			X("div", yc, [(J(!0), Y(q, null, K(e.form.words, (t, n) => (J(), Y("div", {
+			X("div", xc, [(J(!0), Y(q, null, K(e.form.words, (t, n) => (J(), Y("div", {
 				key: n,
 				class: "answer-row"
 			}, [
@@ -4590,19 +4605,19 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					class: "crossword-answer",
 					maxlength: "20",
 					"aria-label": e.t("crosswordAnswer")
-				}, null, 8, bc), [[$, t.answer]]),
+				}, null, 8, Sc), [[$, t.answer]]),
 				G(X("input", {
 					"onUpdate:modelValue": (e) => t.clue = e,
 					class: "crossword-clue",
 					maxlength: "300",
 					"aria-label": e.t("crosswordClue")
-				}, null, 8, xc), [[$, t.clue]]),
+				}, null, 8, Cc), [[$, t.clue]]),
 				X("button", {
 					type: "button",
 					class: "remove",
 					"aria-label": e.t("remove"),
 					onClick: (t) => e.form.words.splice(n, 1)
-				}, "×", 8, Sc)
+				}, "×", 8, wc)
 			]))), 128))]),
 			X("button", {
 				id: "addCrosswordWord",
@@ -4613,10 +4628,10 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					answer: "",
 					clue: ""
 				})
-			}, L(e.t("addCrosswordWord")), 9, Cc)
-		])) : e.form.type === "compound" ? (J(), Y("fieldset", wc, [
+			}, L(e.t("addCrosswordWord")), 9, Tc)
+		])) : e.form.type === "compound" ? (J(), Y("fieldset", Ec, [
 			X("legend", null, L(e.t("compound.steps")), 1),
-			X("div", Tc, [(J(!0), Y(q, null, K(e.form.activities, (t, n) => (J(), fi(Bo, {
+			X("div", Dc, [(J(!0), Y(q, null, K(e.form.activities, (t, n) => (J(), fi(Ho, {
 				key: t,
 				step: t,
 				index: n,
@@ -4636,14 +4651,14 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "button secondary",
 				disabled: e.form.activities.length >= 10,
 				onClick: n[21] ||= (t) => e.form.activities.push(W(co)())
-			}, L(e.t("compound.add")), 9, Ec),
+			}, L(e.t("compound.add")), 9, Oc),
 			X("button", {
 				id: "addCompoundFromBank",
 				type: "button",
 				class: "button secondary",
 				disabled: e.form.activities.length >= 10,
 				onClick: n[22] ||= (e) => r("bank")
-			}, L(e.t("bank.add")), 9, Dc),
+			}, L(e.t("bank.add")), 9, kc),
 			X("label", null, [X("span", null, L(e.t("compound.pass")), 1), G(X("input", {
 				id: "compoundPass",
 				"onUpdate:modelValue": n[23] ||= (t) => e.form.passPercentage = t,
@@ -4656,21 +4671,21 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				void 0,
 				{ number: !0 }
 			]])]),
-			X("label", Oc, [G(X("input", {
+			X("label", Ac, [G(X("input", {
 				id: "compoundRandom",
 				"onUpdate:modelValue": n[24] ||= (t) => e.form.randomQuestions = t,
 				type: "checkbox"
 			}, null, 512), [[Va, e.form.randomQuestions]]), X("span", null, L(e.t("compound.random")), 1)])
 		])) : Q("", !0);
 	}
-}, Ac = {
+}, Mc = {
 	key: 0,
 	class: "player-loading",
 	role: "status"
-}, jc = {
+}, Nc = {
 	key: 1,
 	role: "alert"
-}, Mc = {
+}, Pc = {
 	__name: "H5PPlayer",
 	props: {
 		base: String,
@@ -4743,40 +4758,40 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 		}, { immediate: !0 }), rr(() => {
 			++a, o();
 		}), (t, a) => (J(), Y(q, null, [
-			i.value ? (J(), Y("p", Ac, L(e.loadingLabel), 1)) : Q("", !0),
+			i.value ? (J(), Y("p", Mc, L(e.loadingLabel), 1)) : Q("", !0),
 			X("div", {
 				id: "player",
 				ref_key: "container",
 				ref: n
 			}, null, 512),
-			r.value ? (J(), Y("p", jc, [ar(t.$slots, "default")])) : Q("", !0)
+			r.value ? (J(), Y("p", Nc, [ar(t.$slots, "default")])) : Q("", !0)
 		], 64));
 	}
-}, Nc = {
+}, Fc = {
 	id: "playReviews",
 	class: "panel"
-}, Pc = { class: "section-heading" }, Fc = ["disabled"], Ic = {
+}, Ic = { class: "section-heading" }, Lc = ["disabled"], Rc = {
 	key: 0,
 	role: "alert",
 	class: "error"
-}, Lc = {
+}, zc = {
 	key: 1,
 	id: "reviewMessage",
 	role: "status"
-}, Rc = {
+}, Bc = {
 	key: 2,
 	role: "status"
-}, zc = { key: 3 }, Bc = {
+}, Vc = { key: 3 }, Hc = {
 	id: "playReviewList",
 	class: "library-grid"
-}, Vc = [
+}, Uc = [
 	"data-review-id",
 	"disabled",
 	"onClick"
-], Hc = { class: "actions" }, Uc = ["disabled"], Wc = ["disabled"], Gc = {
+], Wc = { class: "actions" }, Gc = ["disabled"], Kc = ["disabled"], qc = {
 	key: 4,
 	id: "playReviewDetail"
-}, Kc = ["disabled"], qc = { class: "actions" }, Jc = ["disabled"], Yc = ["disabled"], Xc = ["disabled"], Zc = {
+}, Jc = ["disabled"], Yc = { class: "actions" }, Xc = ["disabled"], Zc = ["disabled"], Qc = ["disabled"], $c = {
 	__name: "ReviewPanel",
 	props: {
 		base: String,
@@ -4868,18 +4883,18 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			p(), window.addEventListener("pagehide", g), window.addEventListener("pageshow", _);
 		}), rr(() => {
 			g(), window.removeEventListener("pagehide", g), window.removeEventListener("pageshow", _);
-		}), (t, u) => (J(), Y("section", Nc, [
-			X("div", Pc, [X("h1", null, L(e.t("reviewsTitle")), 1), X("button", {
+		}), (t, u) => (J(), Y("section", Fc, [
+			X("div", Ic, [X("h1", null, L(e.t("reviewsTitle")), 1), X("button", {
 				id: "refreshReviews",
 				class: "button secondary",
 				disabled: i.value,
 				onClick: u[0] ||= (e) => p()
-			}, L(e.t("refresh")), 9, Fc)]),
-			a.value ? (J(), Y("p", Ic, L(e.t(a.value)), 1)) : Q("", !0),
-			o.value ? (J(), Y("p", Lc, L(e.t(o.value)), 1)) : Q("", !0),
-			i.value ? (J(), Y("p", Rc, L(e.t("libraryLoading")), 1)) : Q("", !0),
-			!i.value && !n.value.length ? (J(), Y("p", zc, L(e.t("reviewsEmpty")), 1)) : Q("", !0),
-			X("div", Bc, [(J(!0), Y(q, null, K(n.value, (t) => (J(), Y("article", {
+			}, L(e.t("refresh")), 9, Lc)]),
+			a.value ? (J(), Y("p", Rc, L(e.t(a.value)), 1)) : Q("", !0),
+			o.value ? (J(), Y("p", zc, L(e.t(o.value)), 1)) : Q("", !0),
+			i.value ? (J(), Y("p", Bc, L(e.t("libraryLoading")), 1)) : Q("", !0),
+			!i.value && !n.value.length ? (J(), Y("p", Vc, L(e.t("reviewsEmpty")), 1)) : Q("", !0),
+			X("div", Hc, [(J(!0), Y(q, null, K(n.value, (t) => (J(), Y("article", {
 				key: t.id,
 				class: "library-card"
 			}, [
@@ -4890,23 +4905,23 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					"data-review-id": t.id,
 					disabled: i.value,
 					onClick: (e) => m(t.id)
-				}, L(e.t("reviewOpen")), 9, Vc)
+				}, L(e.t("reviewOpen")), 9, Uc)
 			]))), 128))]),
-			X("div", Hc, [X("button", {
+			X("div", Wc, [X("button", {
 				id: "reviewsPrev",
 				class: "button secondary",
 				disabled: i.value || c.value === 0,
 				onClick: u[1] ||= (e) => p(Math.max(0, c.value - 25))
-			}, L(e.t("libraryPrev")), 9, Uc), X("button", {
+			}, L(e.t("libraryPrev")), 9, Gc), X("button", {
 				id: "reviewsNext",
 				class: "button secondary",
 				disabled: i.value || !l.value,
 				onClick: u[2] ||= (e) => p(c.value + 25)
-			}, L(e.t("libraryNext")), 9, Wc)]),
-			r.value ? (J(), Y("section", Gc, [
+			}, L(e.t("libraryNext")), 9, Kc)]),
+			r.value ? (J(), Y("section", qc, [
 				X("h2", null, L(r.value.title), 1),
 				X("p", null, L(e.t("reviewStatus." + r.value.status)), 1),
-				Z(Mc, {
+				Z(Pc, {
 					base: e.base,
 					activity: r.value.activity
 				}, {
@@ -4918,34 +4933,34 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					"onUpdate:modelValue": u[3] ||= (e) => s.value = e,
 					maxlength: "2000",
 					disabled: i.value
-				}, null, 8, Kc), [[$, s.value]])]),
-				X("div", qc, [
+				}, null, 8, Jc), [[$, s.value]])]),
+				X("div", Yc, [
 					r.value.status === "pending" ? (J(), Y("button", {
 						key: 0,
 						id: "approvePlay",
 						class: "button",
 						disabled: i.value,
 						onClick: u[4] ||= (e) => h("approve")
-					}, L(e.t("reviewApprove")), 9, Jc)) : Q("", !0),
+					}, L(e.t("reviewApprove")), 9, Xc)) : Q("", !0),
 					r.value.status === "pending" ? (J(), Y("button", {
 						key: 1,
 						id: "returnPlay",
 						class: "button secondary",
 						disabled: i.value,
 						onClick: u[5] ||= (e) => h("return")
-					}, L(e.t("reviewReturn")), 9, Yc)) : Q("", !0),
+					}, L(e.t("reviewReturn")), 9, Zc)) : Q("", !0),
 					r.value.status === "approved" ? (J(), Y("button", {
 						key: 2,
 						id: "withdrawPlay",
 						class: "button secondary",
 						disabled: i.value,
 						onClick: u[6] ||= (e) => h("withdraw")
-					}, L(e.t("unpublishRecursos")), 9, Xc)) : Q("", !0)
+					}, L(e.t("unpublishRecursos")), 9, Qc)) : Q("", !0)
 				])
 			])) : Q("", !0)
 		]));
 	}
-}, Qc = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
+}, el = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 	var n = function() {
 		var e = function(e, t) {
 			var r = e, a = n[t], p = null, m = 0, h = null, g = [], v = {}, y = function(e, t) {
@@ -6992,10 +7007,10 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 	})(function() {
 		return n;
 	});
-})))()), $c = { class: "qr-card" }, el = { id: "qrDialogTitle" }, tl = ["aria-label"], nl = { class: "qr-note" }, rl = ["value", "aria-label"], il = { class: "qr-actions" }, al = {
+})))()), tl = { class: "qr-card" }, nl = { id: "qrDialogTitle" }, rl = ["aria-label"], il = { class: "qr-note" }, al = ["value", "aria-label"], ol = { class: "qr-actions" }, sl = {
 	class: "qr-status",
 	role: "status"
-}, ol = {
+}, cl = {
 	__name: "QrShare",
 	props: {
 		url: {
@@ -7013,7 +7028,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 		function c() {
 			let e = a.value;
 			if (!e) return;
-			let t = (0, Qc.default)(0, "M");
+			let t = (0, el.default)(0, "M");
 			t.addData(n.url), t.make();
 			let r = t.getModuleCount(), i = r + 8, o = Math.max(220, Math.min(300, Math.floor(window.innerWidth * .7))), s = window.devicePixelRatio || 1, c = Math.floor(o * s / i), l = c * i;
 			e.width = l, e.height = l, e.style.width = o + "px", e.style.height = o + "px";
@@ -7048,8 +7063,8 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			"aria-labelledby": "qrDialogTitle",
 			onCancel: Za(l, ["prevent"]),
 			onClick: u
-		}, [X("div", $c, [
-			X("h2", el, L(e.t("qrTitle")), 1),
+		}, [X("div", tl, [
+			X("h2", nl, L(e.t("qrTitle")), 1),
 			X("p", null, L(e.t("qrHint")), 1),
 			X("canvas", {
 				ref_key: "canvas",
@@ -7057,8 +7072,8 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "qr-canvas",
 				role: "img",
 				"aria-label": e.t("qrAria")
-			}, null, 8, tl),
-			X("p", nl, L(e.t("qrNote")), 1),
+			}, null, 8, rl),
+			X("p", il, L(e.t("qrNote")), 1),
 			X("input", {
 				class: "qr-url",
 				type: "text",
@@ -7066,8 +7081,8 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				value: e.url,
 				"aria-label": e.t("copy"),
 				onFocus: n[0] ||= (e) => e.target.select()
-			}, null, 40, rl),
-			X("div", il, [X("button", {
+			}, null, 40, al),
+			X("div", ol, [X("button", {
 				type: "button",
 				class: "button",
 				onClick: d
@@ -7078,116 +7093,116 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "button secondary",
 				onClick: l
 			}, L(e.t("qrClose")), 513)]),
-			X("p", al, L(s.value), 1)
+			X("p", sl, L(s.value), 1)
 		])], 544));
 	}
-}, sl = { class: "topbar" }, cl = ["href"], ll = { class: "topbar-actions" }, ul = [
+}, ll = { class: "topbar" }, ul = ["href"], dl = { class: "topbar-actions" }, fl = [
 	"data-base",
 	"data-home",
 	"data-lang"
-], dl = {
+], pl = {
 	key: 1,
 	class: "language"
-}, fl = ["value", "disabled"], pl = { class: "shell" }, ml = {
+}, ml = ["value", "disabled"], hl = { class: "shell" }, gl = {
 	key: 0,
 	class: "actions"
-}, hl = ["href"], gl = {
+}, _l = ["href"], vl = {
 	key: 1,
 	role: "status"
-}, _l = {
+}, yl = {
 	id: "home",
 	class: "panel hero"
-}, vl = {
+}, bl = {
 	key: 0,
 	class: "test-phase",
 	role: "note"
-}, yl = {
+}, xl = {
 	key: 1,
 	id: "demoNotice",
 	class: "test-phase demo-notice",
 	role: "note"
-}, bl = ["href"], xl = {
+}, Sl = ["href"], Cl = {
 	key: 2,
 	class: "muted"
-}, Sl = { class: "actions home-actions" }, Cl = ["href"], wl = { class: "type-grid" }, Tl = [
+}, wl = { class: "actions home-actions" }, Tl = ["href"], El = { class: "type-grid" }, Dl = [
 	"data-type",
 	"disabled",
 	"onClick"
-], El = { class: "type-icon" }, Dl = {
+], Ol = { class: "type-icon" }, kl = {
 	key: 3,
 	id: "latest",
 	class: "latest-block",
 	"aria-labelledby": "latestTitle"
-}, Ol = { class: "section-heading" }, kl = { class: "eyebrow" }, Al = { id: "latestTitle" }, jl = { class: "library-grid latest-grid" }, Ml = { class: "library-meta" }, Nl = { class: "library-card-actions" }, Pl = ["href", "onClick"], Fl = { class: "actions" }, Il = {
+}, Al = { class: "section-heading" }, jl = { class: "eyebrow" }, Ml = { id: "latestTitle" }, Nl = { class: "library-grid latest-grid" }, Pl = { class: "library-meta" }, Fl = { class: "library-card-actions" }, Il = ["href", "onClick"], Ll = { class: "actions" }, Rl = {
 	id: "editor",
 	class: "panel",
 	"aria-labelledby": "editorTitle"
-}, Ll = { class: "section-heading" }, Rl = { id: "editorTitle" }, zl = ["disabled"], Bl = ["disabled"], Vl = ["placeholder"], Hl = ["placeholder"], Ul = { id: "catalogField" }, Wl = ["id", "onUpdate:modelValue"], Gl = ["value"], Kl = ["value"], ql = ["value"], Jl = {
+}, zl = { class: "section-heading" }, Bl = { id: "editorTitle" }, Vl = ["disabled"], Hl = ["disabled"], Ul = ["placeholder"], Wl = ["placeholder"], Gl = { id: "catalogField" }, Kl = ["id", "onUpdate:modelValue"], ql = ["value"], Jl = ["value"], Yl = ["value"], Xl = {
 	id: "formError",
 	class: "error",
 	role: "alert"
-}, Yl = { class: "actions" }, Xl = ["disabled"], Zl = ["disabled"], Ql = {
+}, Zl = { class: "actions" }, Ql = ["disabled"], $l = ["disabled"], eu = {
 	key: 2,
 	id: "previewPanel",
 	class: "panel",
 	"aria-labelledby": "previewTitle"
-}, $l = { class: "section-heading" }, eu = { class: "eyebrow" }, tu = { id: "previewTitle" }, nu = ["disabled"], ru = {
+}, tu = { class: "section-heading" }, nu = { class: "eyebrow" }, ru = { id: "previewTitle" }, iu = ["disabled"], au = {
 	key: 0,
 	id: "previewActions",
 	class: "actions"
-}, iu = ["disabled"], au = {
+}, ou = ["disabled"], su = {
 	key: 1,
 	id: "savedActions",
 	class: "actions"
-}, ou = ["href"], su = ["disabled"], cu = ["disabled"], lu = ["disabled"], uu = ["disabled"], du = {
+}, cu = ["href"], lu = ["disabled"], uu = ["disabled"], du = ["disabled"], fu = ["disabled"], pu = {
 	key: 2,
 	id: "submissionStatus",
 	role: "status"
-}, fu = { key: 0 }, pu = {
+}, mu = { key: 0 }, hu = {
 	key: 3,
 	class: "error",
 	role: "alert"
-}, mu = {
+}, gu = {
 	id: "library",
 	class: "panel",
 	"aria-labelledby": "libraryTitle"
-}, hu = { class: "section-heading" }, gu = { id: "libraryTitle" }, _u = ["disabled"], vu = ["placeholder", "aria-label"], yu = ["aria-label"], bu = { value: "" }, xu = ["value"], Su = ["disabled"], Cu = {
+}, _u = { class: "section-heading" }, vu = { id: "libraryTitle" }, yu = ["disabled"], bu = ["placeholder", "aria-label"], xu = ["aria-label"], Su = { value: "" }, Cu = ["value"], wu = ["disabled"], Tu = {
 	id: "libraryStatus",
 	class: "library-status",
 	role: "status"
-}, wu = {
+}, Eu = {
 	id: "libraryList",
 	class: "library-grid"
-}, Tu = {
+}, Du = {
 	key: 0,
 	class: "library-status"
-}, Eu = { class: "library-meta" }, Du = { class: "library-card-actions" }, Ou = ["href", "onClick"], ku = ["href"], Au = ["aria-label", "onClick"], ju = ["disabled", "onClick"], Mu = { class: "actions" }, Nu = ["disabled"], Pu = ["disabled"], Fu = { class: "library-admin" }, Iu = ["disabled"], Lu = { class: "muted" }, Ru = { id: "catalogAdminEditor" }, zu = { class: "muted" }, Bu = ["id", "onUpdate:modelValue"], Vu = ["disabled"], Hu = {
+}, Ou = { class: "library-meta" }, ku = { class: "library-card-actions" }, Au = ["href", "onClick"], ju = ["href"], Mu = ["aria-label", "onClick"], Nu = ["disabled", "onClick"], Pu = { class: "actions" }, Fu = ["disabled"], Iu = ["disabled"], Lu = { class: "library-admin" }, Ru = ["disabled"], zu = { class: "muted" }, Bu = { id: "catalogAdminEditor" }, Vu = { class: "muted" }, Hu = ["id", "onUpdate:modelValue"], Uu = ["disabled"], Wu = {
 	id: "catalogStatus",
 	class: "muted",
 	role: "status"
-}, Uu = { class: "section-heading" }, Wu = {
+}, Gu = { class: "section-heading" }, Ku = {
 	type: "submit",
 	class: "button secondary"
-}, Gu = {
+}, qu = {
 	id: "compoundBankList",
 	class: "bank-list"
-}, Ku = {
+}, Ju = {
 	key: 0,
 	class: "library-status"
-}, qu = {
+}, Yu = {
 	key: 1,
 	role: "alert"
-}, Ju = {
+}, Xu = {
 	key: 2,
 	class: "library-status"
-}, Yu = { class: "library-meta" }, Xu = ["disabled", "onClick"], Zu = {
+}, Zu = { class: "library-meta" }, Qu = ["disabled", "onClick"], $u = {
 	key: 4,
 	class: "error",
 	role: "alert"
-}, Qu = {
+}, ed = {
 	__name: "PlayApp",
 	setup(e) {
-		let t = _o(), { capabilities: n, submission: r, integrated: i, commonsBase: a, rebostEnabled: o, banksEnabled: s, submitReview: c, loadPublication: l, base: u, TYPES: d, TYPE_LABELS: f, language: p, t: m, view: h, ready: g, busy: _, form: v, saved: y, formError: b, message: x, messageError: S, savingDisabled: C, demoUrl: w, qrUrl: T, showQr: E, closeQr: D, latest: ee, catalog: O, catalogDraft: k, catalogMessage: te, library: A, bank: j, bankDialog: ne, adminInput: M, adminToken: re, published: N, editorTitle: P, choose: ie, go: ae, changeLanguage: oe, saveActivity: F, openActivity: se, openLibrary: ce, filterLibrary: I, applyToken: le, removeActivity: ue, publication: de, saveCatalog: fe, openBank: pe, loadBank: me, addFromBank: he, closeBank: _e, copy: ve, onStatement: ye } = t, be = [
+		let t = yo(), { capabilities: n, submission: r, integrated: i, commonsBase: a, rebostEnabled: o, banksEnabled: s, submitReview: c, loadPublication: l, base: u, TYPES: d, TYPE_LABELS: f, language: p, t: m, view: h, ready: g, busy: _, form: v, saved: y, formError: b, message: x, messageError: S, savingDisabled: C, demoUrl: w, qrUrl: T, showQr: E, closeQr: D, latest: ee, catalog: O, catalogDraft: k, catalogMessage: te, library: A, bank: j, bankDialog: ne, adminInput: M, adminToken: re, published: N, editorTitle: P, choose: ie, go: ae, changeLanguage: oe, saveActivity: F, openActivity: se, openLibrary: ce, filterLibrary: I, applyToken: le, removeActivity: ue, publication: de, saveCatalog: fe, openBank: pe, loadBank: me, addFromBank: he, closeBank: _e, copy: ve, onStatement: ye } = t, be = [
 			"✓",
 			"¿?",
 			"▦",
@@ -7206,17 +7221,17 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			let t = p.value === "va" ? "ca" : p.value;
 			return O.value.labels?.[e]?.[t] || e;
 		}
-		return (e, l) => (J(), Y(q, null, [X("header", sl, [X("a", {
+		return (e, l) => (J(), Y(q, null, [X("header", ll, [X("a", {
 			class: "brand",
 			href: W(u) + "/"
-		}, "EduTicTac Play", 8, cl), X("div", ll, [W(a) === null ? Q("", !0) : (J(), Y("edutictac-account", {
+		}, "EduTicTac Play", 8, ul), X("div", dl, [W(a) === null ? Q("", !0) : (J(), Y("edutictac-account", {
 			key: 0,
 			id: "accountWidget",
 			"data-base": W(a),
 			"data-home": W(i) ? (W(a) || "") + "/" : null,
 			"data-lang": W(p),
 			"data-no-reload": ""
-		}, null, 8, ul)), W(a) === null ? (J(), Y("label", dl, [X("span", null, L(W(m)("language")), 1), X("select", {
+		}, null, 8, fl)), W(a) === null ? (J(), Y("label", pl, [X("span", null, L(W(m)("language")), 1), X("select", {
 			id: "language",
 			value: W(p),
 			disabled: W(_),
@@ -7226,26 +7241,26 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 			X("option", { value: "ca" }, "CA", -1),
 			X("option", { value: "va" }, "VA", -1),
 			X("option", { value: "en" }, "EN", -1)
-		]], 40, fl)])) : Q("", !0)])]), X("main", pl, [
-			W(i) && !W(n).can_publish && !W(n).can_submit ? (J(), Y("p", ml, [X("a", {
+		]], 40, ml)])) : Q("", !0)])]), X("main", hl, [
+			W(i) && !W(n).can_publish && !W(n).can_submit ? (J(), Y("p", gl, [X("a", {
 				class: "button secondary",
 				href: W(u) + "/api/publication/login"
-			}, L(W(m)("teacherLogin")), 9, hl), X("span", null, L(W(m)("loginToSave")), 1)])) : Q("", !0),
-			W(g) ? Q("", !0) : (J(), Y("p", gl, L(W(m)("libraryLoading")), 1)),
-			G(X("section", _l, [
+			}, L(W(m)("teacherLogin")), 9, _l), X("span", null, L(W(m)("loginToSave")), 1)])) : Q("", !0),
+			W(g) ? Q("", !0) : (J(), Y("p", vl, L(W(m)("libraryLoading")), 1)),
+			G(X("section", yl, [
 				l[36] ||= X("p", { class: "eyebrow" }, "EduTicTac Commons", -1),
 				X("h1", null, L(W(m)("homeTitle")), 1),
 				X("p", null, L(W(m)("homeIntro")), 1),
-				W(w) ? (J(), Y("p", vl, [X("strong", null, L(W(m)("testPhaseTitle")), 1), bi(" " + L(W(m)("testPhaseNotice")), 1)])) : Q("", !0),
-				W(w) ? (J(), Y("p", yl, [
+				W(w) ? (J(), Y("p", bl, [X("strong", null, L(W(m)("testPhaseTitle")), 1), bi(" " + L(W(m)("testPhaseNotice")), 1)])) : Q("", !0),
+				W(w) ? (J(), Y("p", xl, [
 					X("strong", null, L(W(m)("demoTitle")), 1),
 					bi(" " + L(W(m)("demoNotice")) + " ", 1),
 					X("a", {
 						id: "demoLink",
 						href: W(w)
-					}, L(W(m)("demoLink")), 9, bl)
-				])) : (J(), Y("p", xl, L(W(m)(W(i) ? "productionNotice" : "anonymousNotice")), 1)),
-				X("div", Sl, [
+					}, L(W(m)("demoLink")), 9, Sl)
+				])) : (J(), Y("p", Cl, L(W(m)(W(i) ? "productionNotice" : "anonymousNotice")), 1)),
+				X("div", wl, [
 					X("button", {
 						id: "openLibrary",
 						type: "button",
@@ -7263,34 +7278,34 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						id: "playLogin",
 						class: "button secondary",
 						href: W(u) + "/api/publication/login"
-					}, L(W(m)("teacherLogin")), 9, Cl)) : Q("", !0)
+					}, L(W(m)("teacherLogin")), 9, Tl)) : Q("", !0)
 				]),
-				X("div", wl, [(J(!0), Y(q, null, K(W(d), (e, t) => (J(), Y("button", {
+				X("div", El, [(J(!0), Y(q, null, K(W(d), (e, t) => (J(), Y("button", {
 					key: e,
 					class: "type-card",
 					"data-type": e,
 					disabled: W(_),
 					onClick: (t) => W(ie)(e)
 				}, [
-					X("span", El, L(be[t]), 1),
+					X("span", Ol, L(be[t]), 1),
 					X("strong", null, L(W(m)(W(f)[e])), 1),
 					X("small", null, L(W(m)(e === "compound" ? "compound.help" : W(f)[e] + "Help")), 1)
-				], 8, Tl))), 128))]),
-				W(ee).length ? (J(), Y("section", Dl, [
-					X("div", Ol, [X("div", null, [X("p", kl, L(W(m)("latestEyebrow")), 1), X("h2", Al, L(W(m)("latestTitle")), 1)])]),
-					X("div", jl, [(J(!0), Y(q, null, K(W(ee), (e) => (J(), Y("article", {
+				], 8, Dl))), 128))]),
+				W(ee).length ? (J(), Y("section", kl, [
+					X("div", Al, [X("div", null, [X("p", jl, L(W(m)("latestEyebrow")), 1), X("h2", Ml, L(W(m)("latestTitle")), 1)])]),
+					X("div", Nl, [(J(!0), Y(q, null, K(W(ee), (e) => (J(), Y("article", {
 						key: e.id,
 						class: "library-card"
 					}, [
 						X("h3", null, L(e.title), 1),
-						X("p", Ml, L(W(m)(W(f)[e.type] || e.type)) + " · " + L((e.createdAt || "").slice(0, 10)), 1),
-						X("div", Nl, [X("a", {
+						X("p", Pl, L(W(m)(W(f)[e.type] || e.type)) + " · " + L((e.createdAt || "").slice(0, 10)), 1),
+						X("div", Fl, [X("a", {
 							class: "button secondary",
 							href: W(u) + "/" + e.id,
 							onClick: Za((t) => W(se)(e.id), ["prevent"])
-						}, L(W(m)("libraryOpenActivity")), 9, Pl)])
+						}, L(W(m)("libraryOpenActivity")), 9, Il)])
 					]))), 128))]),
-					X("div", Fl, [X("button", {
+					X("div", Ll, [X("button", {
 						id: "openLibraryAll",
 						type: "button",
 						class: "button",
@@ -7298,12 +7313,12 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					}, L(W(m)("librarySeeAll")), 1)])
 				])) : Q("", !0)
 			], 512), [[oa, W(h) === "home" && W(g)]]),
-			G(X("section", Il, [X("div", Ll, [X("div", null, [l[37] ||= X("p", { class: "eyebrow" }, "EduTicTac Play", -1), X("h1", Rl, L(W(P)), 1)]), X("button", {
+			G(X("section", Rl, [X("div", zl, [X("div", null, [l[37] ||= X("p", { class: "eyebrow" }, "EduTicTac Play", -1), X("h1", Bl, L(W(P)), 1)]), X("button", {
 				id: "backHome",
 				class: "button secondary",
 				disabled: W(_),
 				onClick: l[4] ||= (e) => W(ae)("home")
-			}, L(W(m)("back")), 9, zl)]), X("form", {
+			}, L(W(m)("back")), 9, Vl)]), X("form", {
 				id: "activityForm",
 				novalidate: "",
 				onSubmit: l[11] ||= Za((e) => W(F)(!0), ["prevent"])
@@ -7318,15 +7333,15 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						maxlength: "200",
 						required: "",
 						placeholder: W(m)("titlePlaceholder")
-					}, null, 8, Vl), [[$, W(v).title]])]),
+					}, null, 8, Ul), [[$, W(v).title]])]),
 					X("label", null, [X("span", null, L(W(m)("question")), 1), G(X("textarea", {
 						id: "question",
 						"onUpdate:modelValue": l[6] ||= (e) => W(v).question = e,
 						maxlength: "2000",
 						required: "",
 						placeholder: W(m)("questionPlaceholder")
-					}, null, 8, Hl), [[$, W(v).question]])]),
-					(J(), fi(kc, {
+					}, null, 8, Wl), [[$, W(v).question]])]),
+					(J(), fi(jc, {
 						key: W(v),
 						form: W(v),
 						t: W(m),
@@ -7348,7 +7363,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						"banks",
 						"onBank"
 					])),
-					X("fieldset", Ul, [
+					X("fieldset", Gl, [
 						X("legend", null, L(W(m)("catalog.legend")), 1),
 						(J(), Y(q, null, K([
 							{
@@ -7377,12 +7392,12 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 							W(v)[e.key] && !(W(O)[e.list] || []).includes(W(v)[e.key]) ? (J(), Y("option", {
 								key: 0,
 								value: W(v)[e.key]
-							}, L(xe(W(v)[e.key])), 9, Gl)) : Q("", !0),
+							}, L(xe(W(v)[e.key])), 9, ql)) : Q("", !0),
 							(J(!0), Y(q, null, K(W(O)[e.list] || [], (e) => (J(), Y("option", {
 								key: e,
 								value: e
-							}, L(xe(e)), 9, Kl))), 128))
-						], 8, Wl), [[Wa, W(v)[e.key]]])])), 64)),
+							}, L(xe(e)), 9, Jl))), 128))
+						], 8, Kl), [[Wa, W(v)[e.key]]])])), 64)),
 						X("label", null, [X("span", null, L(W(m)("catalog.tags")), 1), G(X("select", {
 							id: "activityTags",
 							"onUpdate:modelValue": l[9] ||= (e) => W(v).tags = e,
@@ -7391,32 +7406,32 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						}, [(J(!0), Y(q, null, K([.../* @__PURE__ */ new Set([...W(O).tags || [], ...W(v).tags || []])], (e) => (J(), Y("option", {
 							key: e,
 							value: e
-						}, L(xe(e)), 9, ql))), 128))], 512), [[Wa, W(v).tags]])])
+						}, L(xe(e)), 9, Yl))), 128))], 512), [[Wa, W(v).tags]])])
 					])
-				], 8, Bl),
-				X("p", Jl, L(W(b)), 1),
-				X("div", Yl, [X("button", {
+				], 8, Hl),
+				X("p", Xl, L(W(b)), 1),
+				X("div", Zl, [X("button", {
 					id: "preview",
 					type: "submit",
 					class: "button",
 					disabled: W(C)
-				}, L(W(m)("preview")), 9, Xl), X("button", {
+				}, L(W(m)("preview")), 9, Ql), X("button", {
 					id: "save",
 					type: "button",
 					class: "button secondary",
 					disabled: W(C),
 					onClick: l[10] ||= (e) => W(F)(!1)
-				}, L(W(m)("save")), 9, Zl)])
+				}, L(W(m)("save")), 9, $l)])
 			], 32)], 512), [[oa, W(h) === "editor" && W(g)]]),
-			W(h) === "previewPanel" && W(y) ? (J(), Y("section", Ql, [
-				X("div", $l, [X("div", null, [X("p", eu, L(W(m)("previewEyebrow")), 1), X("h1", tu, L(W(y).title), 1)]), W(y).id.startsWith("preview-") || W(y).owned ? (J(), Y("button", {
+			W(h) === "previewPanel" && W(y) ? (J(), Y("section", eu, [
+				X("div", tu, [X("div", null, [X("p", nu, L(W(m)("previewEyebrow")), 1), X("h1", ru, L(W(y).title), 1)]), W(y).id.startsWith("preview-") || W(y).owned ? (J(), Y("button", {
 					key: 0,
 					id: "edit",
 					class: "button secondary",
 					disabled: W(_),
 					onClick: l[12] ||= (e) => W(ae)("editor")
-				}, L(W(m)("edit")), 9, nu)) : Q("", !0)]),
-				Z(Mc, {
+				}, L(W(m)("edit")), 9, iu)) : Q("", !0)]),
+				Z(Pc, {
 					base: W(u),
 					activity: W(y),
 					"on-statement": W(ye),
@@ -7430,37 +7445,37 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 					"on-statement",
 					"loading-label"
 				]),
-				W(y).id.startsWith("preview-") ? (J(), Y("div", ru, [X("button", {
+				W(y).id.startsWith("preview-") ? (J(), Y("div", au, [X("button", {
 					id: "savePreview",
 					class: "button",
 					disabled: W(C),
 					onClick: l[13] ||= (e) => W(F)(!1)
-				}, L(W(m)("save")), 9, iu), X("span", null, L(W(m)("previewOnly")), 1)])) : (J(), Y("div", au, [
+				}, L(W(m)("save")), 9, ou), X("span", null, L(W(m)("previewOnly")), 1)])) : (J(), Y("div", su, [
 					X("a", {
 						id: "download",
 						class: "button",
 						href: W(u) + "/api/activities/" + W(y).id + "/download"
-					}, L(W(m)("download")), 9, ou),
+					}, L(W(m)("download")), 9, cu),
 					!W(N) && W(n).can_publish ? (J(), Y("button", {
 						key: 0,
 						id: "publishRecursos",
 						class: "button",
 						disabled: W(_),
 						onClick: l[14] ||= (e) => W(de)(!1)
-					}, L(W(m)("publishRecursos")), 9, su)) : W(N) && W(n).can_publish ? (J(), Y("button", {
+					}, L(W(m)("publishRecursos")), 9, lu)) : W(N) && W(n).can_publish ? (J(), Y("button", {
 						key: 1,
 						id: "unpublishRecursos",
 						class: "button secondary",
 						disabled: W(_),
 						onClick: l[15] ||= (e) => W(de)(!0)
-					}, L(W(m)("unpublishRecursos")), 9, cu)) : Q("", !0),
+					}, L(W(m)("unpublishRecursos")), 9, uu)) : Q("", !0),
 					W(n).can_submit ? (J(), Y("button", {
 						key: 2,
 						id: "submitPlayReview",
 						class: "button",
 						disabled: W(_) || ["pending", "approved"].includes(W(r)?.status),
 						onClick: l[16] ||= (...e) => W(c) && W(c)(...e)
-					}, L(W(m)("reviewSubmit")), 9, lu)) : Q("", !0),
+					}, L(W(m)("reviewSubmit")), 9, du)) : Q("", !0),
 					X("button", {
 						id: "copy",
 						class: "button secondary",
@@ -7478,23 +7493,23 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						class: "button secondary",
 						disabled: W(_),
 						onClick: l[19] ||= (e) => W(ue)(W(y).id)
-					}, L(W(m)("deleteActivity")), 9, uu)) : Q("", !0)
+					}, L(W(m)("deleteActivity")), 9, fu)) : Q("", !0)
 				])),
-				W(r) ? (J(), Y("p", du, [bi(L(W(m)("reviewStatus." + W(r).status)), 1), W(r).feedback ? (J(), Y("span", fu, " · " + L(W(r).feedback), 1)) : Q("", !0)])) : Q("", !0),
+				W(r) ? (J(), Y("p", pu, [bi(L(W(m)("reviewStatus." + W(r).status)), 1), W(r).feedback ? (J(), Y("span", mu, " · " + L(W(r).feedback), 1)) : Q("", !0)])) : Q("", !0),
 				X("p", {
 					id: "savedMessage",
 					class: ge({ error: W(S) }),
 					role: "status"
 				}, L(W(x) ? W(m)(W(x)) : ""), 3),
-				W(b) ? (J(), Y("p", pu, L(W(b)), 1)) : Q("", !0)
+				W(b) ? (J(), Y("p", hu, L(W(b)), 1)) : Q("", !0)
 			])) : Q("", !0),
-			G(X("section", mu, [
-				X("div", hu, [X("div", null, [l[39] ||= X("p", { class: "eyebrow" }, "EduTicTac Play", -1), X("h1", gu, L(W(m)("libraryTitle")), 1)]), X("button", {
+			G(X("section", gu, [
+				X("div", _u, [X("div", null, [l[39] ||= X("p", { class: "eyebrow" }, "EduTicTac Play", -1), X("h1", vu, L(W(m)("libraryTitle")), 1)]), X("button", {
 					id: "libraryBack",
 					class: "button secondary",
 					disabled: W(_),
 					onClick: l[20] ||= (e) => W(ae)("home")
-				}, L(W(m)("back")), 9, _u)]),
+				}, L(W(m)("back")), 9, yu)]),
 				X("form", {
 					class: "library-filters",
 					onSubmit: l[24] ||= Za((e) => W(I)(), ["prevent"])
@@ -7505,69 +7520,69 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						type: "search",
 						placeholder: W(m)("librarySearchPlaceholder"),
 						"aria-label": W(m)("libraryFilter")
-					}, null, 8, vu), [[$, W(A).term]]),
+					}, null, 8, bu), [[$, W(A).term]]),
 					G(X("select", {
 						id: "libraryType",
 						"onUpdate:modelValue": l[22] ||= (e) => W(A).type = e,
 						"aria-label": W(m)("compound.type"),
 						onChange: l[23] ||= (e) => W(I)()
-					}, [X("option", bu, L(W(m)("libraryAllTypes")), 1), (J(!0), Y(q, null, K(W(d), (e) => (J(), Y("option", {
+					}, [X("option", Su, L(W(m)("libraryAllTypes")), 1), (J(!0), Y(q, null, K(W(d), (e) => (J(), Y("option", {
 						key: e,
 						value: e
-					}, L(W(m)(W(f)[e])), 9, xu))), 128))], 40, yu), [[Wa, W(A).type]]),
+					}, L(W(m)(W(f)[e])), 9, Cu))), 128))], 40, xu), [[Wa, W(A).type]]),
 					X("button", {
 						id: "libraryFilter",
 						type: "submit",
 						class: "button secondary",
 						disabled: W(_)
-					}, L(W(m)("libraryFilter")), 9, Su)
+					}, L(W(m)("libraryFilter")), 9, wu)
 				], 32),
-				X("p", Cu, L(W(A).loading ? W(m)("libraryLoading") : W(A).error ? W(m)("libraryError") : W(m)("libraryStatus").replace(":from", W(A).total ? W(A).offset + 1 : 0).replace(":to", W(A).offset + W(A).items.length).replace(":total", W(A).total)), 1),
-				X("div", wu, [!W(A).loading && !W(A).error && !W(A).items.length ? (J(), Y("p", Tu, L(W(m)("libraryEmpty")), 1)) : Q("", !0), (J(!0), Y(q, null, K(W(A).items, (e) => (J(), Y("article", {
+				X("p", Tu, L(W(A).loading ? W(m)("libraryLoading") : W(A).error ? W(m)("libraryError") : W(m)("libraryStatus").replace(":from", W(A).total ? W(A).offset + 1 : 0).replace(":to", W(A).offset + W(A).items.length).replace(":total", W(A).total)), 1),
+				X("div", Eu, [!W(A).loading && !W(A).error && !W(A).items.length ? (J(), Y("p", Du, L(W(m)("libraryEmpty")), 1)) : Q("", !0), (J(!0), Y(q, null, K(W(A).items, (e) => (J(), Y("article", {
 					key: e.id,
 					class: "library-card"
 				}, [
 					X("h2", null, L(e.title), 1),
-					X("p", Eu, L(W(m)(W(f)[e.type] || e.type)) + " · " + L((e.createdAt || "").slice(0, 10)) + L(e.owned ? " · " + W(m)("libraryYours") : ""), 1),
-					X("div", Du, [
+					X("p", Ou, L(W(m)(W(f)[e.type] || e.type)) + " · " + L((e.createdAt || "").slice(0, 10)) + L(e.owned ? " · " + W(m)("libraryYours") : ""), 1),
+					X("div", ku, [
 						X("a", {
 							class: "button",
 							href: W(u) + "/" + e.id,
 							onClick: Za((t) => W(se)(e.id), ["prevent"])
-						}, L(W(m)("libraryOpenActivity")), 9, Ou),
+						}, L(W(m)("libraryOpenActivity")), 9, Au),
 						X("a", {
 							class: "button secondary",
 							href: W(u) + "/api/activities/" + e.id + "/download"
-						}, L(W(m)("download")), 9, ku),
+						}, L(W(m)("download")), 9, ju),
 						X("button", {
 							type: "button",
 							class: "button secondary",
 							"aria-label": W(m)("qrAria"),
 							onClick: (t) => W(E)(e.id)
-						}, L(W(m)("qr")), 9, Au),
+						}, L(W(m)("qr")), 9, Mu),
 						e.owned || W(re) ? (J(), Y("button", {
 							key: 0,
 							type: "button",
 							class: "button secondary",
 							disabled: W(_),
 							onClick: (t) => W(ue)(e.id, !0)
-						}, L(W(m)("libraryDelete")), 9, ju)) : Q("", !0)
+						}, L(W(m)("libraryDelete")), 9, Nu)) : Q("", !0)
 					])
 				]))), 128))]),
-				X("div", Mu, [X("button", {
+				X("div", Pu, [X("button", {
 					id: "libraryPrev",
 					type: "button",
 					class: "button secondary",
 					disabled: W(A).loading || W(_) || W(A).offset <= 0,
 					onClick: l[25] ||= (e) => W(I)(Math.max(0, W(A).offset - 12))
-				}, L(W(m)("libraryPrev")), 9, Nu), X("button", {
+				}, L(W(m)("libraryPrev")), 9, Fu), X("button", {
 					id: "libraryNext",
 					type: "button",
 					class: "button secondary",
 					disabled: W(A).loading || W(_) || !W(A).hasMore,
 					onClick: l[26] ||= (e) => W(I)(W(A).offset + 12)
-				}, L(W(m)("libraryNext")), 9, Pu)]),
-				X("details", Fu, [
+				}, L(W(m)("libraryNext")), 9, Iu)]),
+				X("details", Lu, [
 					X("summary", null, L(W(m)("libraryAdmin")), 1),
 					X("label", null, [X("span", null, L(W(m)("libraryAdminToken")), 1), G(X("input", {
 						id: "libraryToken",
@@ -7581,11 +7596,11 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 						class: "button secondary",
 						disabled: W(_),
 						onClick: l[28] ||= (...e) => W(le) && W(le)(...e)
-					}, L(W(m)("libraryTokenSave")), 9, Iu),
-					X("p", Lu, L(W(m)("libraryAdminHelp")), 1),
-					X("div", Ru, [X("fieldset", null, [
+					}, L(W(m)("libraryTokenSave")), 9, Ru),
+					X("p", zu, L(W(m)("libraryAdminHelp")), 1),
+					X("div", Bu, [X("fieldset", null, [
 						X("legend", null, L(W(m)("catalogAdmin")), 1),
-						X("p", zu, L(W(m)("catalogAdminHelp")), 1),
+						X("p", Vu, L(W(m)("catalogAdminHelp")), 1),
 						(J(), Y(q, null, K([
 							"subjects",
 							"educational_stages",
@@ -7605,15 +7620,15 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 							][t],
 							"onUpdate:modelValue": (t) => W(k)[e] = t,
 							rows: "3"
-						}, null, 8, Bu), [[$, W(k)[e]]])])), 64)),
+						}, null, 8, Hu), [[$, W(k)[e]]])])), 64)),
 						X("button", {
 							id: "catalogSave",
 							type: "button",
 							class: "button secondary",
 							disabled: W(_),
 							onClick: l[29] ||= (...e) => W(fe) && W(fe)(...e)
-						}, L(W(m)("catalogSave")), 9, Vu),
-						X("p", Hu, L(W(te) ? W(m)(W(te)) : ""), 1)
+						}, L(W(m)("catalogSave")), 9, Uu),
+						X("p", Wu, L(W(te) ? W(m)(W(te)) : ""), 1)
 					])])
 				])
 			], 512), [[oa, W(h) === "library" && W(g)]]),
@@ -7621,7 +7636,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				id: "reviewsBack",
 				class: "button secondary",
 				onClick: l[30] ||= (e) => W(ae)("home")
-			}, L(W(m)("back")), 1), Z(Zc, {
+			}, L(W(m)("back")), 1), Z($c, {
 				base: W(u),
 				t: W(m)
 			}, null, 8, ["base", "t"])], 64)) : Q("", !0),
@@ -7635,25 +7650,25 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 				class: "bank-dialog",
 				onSubmit: l[33] ||= Za((...e) => W(_e) && W(_e)(...e), ["prevent"])
 			}, [
-				X("div", Uu, [X("h2", null, L(W(m)("bank.title")), 1), X("button", Wu, L(W(m)("bank.close")), 1)]),
+				X("div", Gu, [X("h2", null, L(W(m)("bank.title")), 1), X("button", Ku, L(W(m)("bank.close")), 1)]),
 				X("label", null, [X("span", null, L(W(m)("bank.search")), 1), G(X("input", {
 					id: "compoundBankSearch",
 					"onUpdate:modelValue": l[31] ||= (e) => W(j).term = e,
 					type: "search",
 					onInput: l[32] ||= (...e) => W(me) && W(me)(...e)
 				}, null, 544), [[$, W(j).term]])]),
-				X("div", Gu, [W(j).loading ? (J(), Y("p", Ku, L(W(m)("bank.loading")), 1)) : W(j).error ? (J(), Y("p", qu, L(W(m)("libraryError")), 1)) : W(j).items.length ? Q("", !0) : (J(), Y("p", Ju, L(W(m)("bank.empty")), 1)), (J(!0), Y(q, null, K(W(j).items, (e) => (J(), Y("article", {
+				X("div", qu, [W(j).loading ? (J(), Y("p", Ju, L(W(m)("bank.loading")), 1)) : W(j).error ? (J(), Y("p", Yu, L(W(m)("libraryError")), 1)) : W(j).items.length ? Q("", !0) : (J(), Y("p", Xu, L(W(m)("bank.empty")), 1)), (J(!0), Y(q, null, K(W(j).items, (e) => (J(), Y("article", {
 					key: e.id,
 					class: "library-card"
-				}, [X("div", null, [X("h3", null, L(e.title), 1), X("p", Yu, L(W(m)(W(f)[e.type])), 1)]), X("button", {
+				}, [X("div", null, [X("h3", null, L(e.title), 1), X("p", Zu, L(W(m)(W(f)[e.type])), 1)]), X("button", {
 					type: "button",
 					class: "button",
 					disabled: W(_),
 					onClick: (t) => W(he)(e.id)
-				}, L(W(m)("bank.addOne")), 9, Xu)]))), 128))])
+				}, L(W(m)("bank.addOne")), 9, Qu)]))), 128))])
 			], 32)], 544),
-			W(h) === "home" && W(b) ? (J(), Y("p", Zu, L(W(b)), 1)) : Q("", !0),
-			W(T) ? (J(), fi(ol, {
+			W(h) === "home" && W(b) ? (J(), Y("p", $u, L(W(b)), 1)) : Q("", !0),
+			W(T) ? (J(), fi(cl, {
 				key: 5,
 				url: W(T),
 				t: W(m),
@@ -7667,7 +7682,7 @@ var vo = { class: "compound-step" }, yo = { class: "section-heading" }, bo = { c
 	}
 };
 // src/main.js
-function $u(e) {
-	return to(Qu).mount(e);
+function td(e) {
+	return to(ed).mount(e);
 }
-export { $u as mountPlay };
+export { td as mountPlay };

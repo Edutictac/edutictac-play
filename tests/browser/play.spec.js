@@ -276,6 +276,36 @@ test('Memory: elige una imagen de ARASAAC desde bancos externos sin cuenta', asy
   await expect(page.locator('#download')).toBeVisible();
 });
 
+test('Memory: un pictograma SVG de Mulberry se guarda como imagen', async ({ page }) => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="15" fill="#080"/></svg>';
+  await page.route('**/play/api/banks', async (route) => {
+    await route.fulfill({ json: { providers: [
+      { id: 'mulberry', name: 'Mulberry', license: 'CC BY-SA 4.0', license_url: 'https://creativecommons.org/licenses/by-sa/4.0/', commercial_use: true },
+    ] } });
+  });
+  await page.route('**/play/api/banks/mulberry/search?*', async (route) => {
+    await route.fulfill({ json: { provider: 'mulberry', commercial_use: true, items: [{
+      provider: 'mulberry', id: 687702, title: 'Planta', keywords: [],
+      thumbnail_url: '/play/api/banks/mulberry/687702/thumbnail', content_url: '/play/api/banks/mulberry/687702/content',
+      license: 'CC BY-SA 4.0', credit: 'Mulberry Symbols · Steve Lee · CC BY-SA 4.0', media_type: 'image/svg+xml',
+    }] } });
+  });
+  await page.route('**/play/api/banks/mulberry/687702/*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: svg });
+  });
+  await openPlay(page);
+  await page.getByRole('button', { name: 'Memory' }).click();
+  const card = page.locator('.memory-row').nth(0);
+  await card.locator('.media-field').nth(0).getByRole('button', { name: 'Rebost' }).click();
+  await page.getByRole('button', { name: 'Bancos externos' }).click();
+  await page.locator('.rebost-dialog input[type=search]').fill('planta');
+  await page.locator('.rebost-dialog').getByRole('button', { name: 'Buscar' }).click();
+  await page.locator('.rebost-card').first().getByRole('button', { name: 'Elegir' }).click();
+  await expect(card.locator('.editor-thumbnail')).toBeVisible();
+  await expect(card.locator('.editor-thumbnail')).toHaveAttribute('src', /^data:image\/webp/);
+  await expect(card.locator('.media-credit').first()).toContainText('Mulberry');
+});
+
 test('crear y reproducir un Memory', async ({ page }) => {
   await openPlay(page);
   await page.getByRole('button', { name: 'Memory' }).click();

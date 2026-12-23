@@ -1,6 +1,6 @@
 <script setup>
 import {ref,onMounted,onBeforeUnmount} from 'vue';
-import {optimizeImage} from './model.js';
+import {optimizeImage,rasterizeSvg} from './model.js';
 const props=defineProps({base:{type:String,required:true},t:{type:Function,required:true},language:{type:String,default:'es'},mode:{type:String,default:'image'},banks:{type:Boolean,default:false}});
 const emit=defineEmits(['close','select']);
 const dialog=ref(),closeButton=ref();
@@ -83,7 +83,9 @@ async function choose(item){
     const address=source.value==='banks'?item.content_url:contentUrl(item.id);
     const response=await fetch(address);
     if(!response.ok)throw new Error('content');
-    const blob=await response.blob();
+    let blob=await response.blob();
+    // Mulberry arriba com a SVG sanejat; les activitats només guarden imatges rasteritzades.
+    if(!sound&&blob.type.split(';')[0]==='image/svg+xml')blob=await rasterizeSvg(blob);
     let data;
     if(sound)data=await readAudio(blob);
     else data=await optimizeImage(new File([blob],item.name||item.title||'rebost',{type:blob.type}));

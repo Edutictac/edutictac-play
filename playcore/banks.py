@@ -18,7 +18,7 @@ except ImportError:  # httpx not installed: the rest of Play still works.
         def __init__(self, status: int, code: str):
             self.status, self.code = status, code
 
-IMAGE_PROVIDERS = ("arasaac", "openverse", "wikimedia", "met")
+IMAGE_PROVIDERS = ("arasaac", "mulberry", "openverse", "wikimedia", "inaturalist", "met")
 
 _banks = Banks(image_prefix=f"{URL_PREFIX}/api/banks") if PLAY_BANKS_ENABLED and Banks else None
 

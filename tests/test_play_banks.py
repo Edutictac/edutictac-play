@@ -41,6 +41,9 @@ def test_arasaac_search_and_content_are_anonymous_and_credited(monkeypatch):
     assert data == PNG and media_type == "image/png"
 
 
-def test_only_the_four_image_providers_are_exposed_by_play():
-    providers = {provider["id"] for provider in Banks().providers()}
-    assert {"arasaac", "openverse", "wikimedia", "met"} <= providers
+def test_play_exposes_only_image_providers(monkeypatch):
+    from playcore import banks
+
+    monkeypatch.setattr(banks, "_banks", Banks())
+    providers = {provider["id"] for provider in banks.providers()}
+    assert providers == {"arasaac", "mulberry", "openverse", "wikimedia", "inaturalist", "met"}

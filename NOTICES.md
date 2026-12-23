@@ -62,7 +62,8 @@ canvia les llicències de les activitats o biblioteques anteriors.
 compartición en el navegador; se instala con npm y no contacta con servicios
 externos.
 
-`playcore/edutictac_banks/` es el paquete compartido `edutictac-banks` 0.2.0
+`playcore/edutictac_banks/` es el paquete compartido `edutictac-banks` 0.3.2
 (MIT), vendorizado desde su repositorio. No se edita
-aquí: los motores de ARASAAC, Wikimedia Commons, The Met y Openverse, sus
+aquí: los motores de ARASAAC, Mulberry (CC BY-SA 4.0), Wikimedia
+Commons, iNaturalist, The Met y Openverse, sus
 licencias y las defensas de red viven en ese paquete.

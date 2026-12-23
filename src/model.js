@@ -56,6 +56,17 @@ export async function optimizeImage(file){
  }finally{bitmap.close();}
 }
 
+const readDataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+// La CSP de Play admet imatges data:, però no blob:.
+export async function rasterizeSvg(svg,height=512){
+ const image=new Image();image.src=await readDataUrl(svg);await image.decode();
+ const ratio=(image.naturalWidth||height)/(image.naturalHeight||height),canvas=document.createElement('canvas');
+ canvas.height=height;canvas.width=Math.max(1,Math.min(2048,Math.round(height*ratio)));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ if(!blob)throw new Error('image');
+ return blob;
+}
+
 export const AUDIO_LIMIT=256*1024;
 export const AUDIO_TYPES={'audio/ogg':'data:audio/ogg','audio/mpeg':'data:audio/mpeg','audio/wav':'data:audio/wav'};
 export async function readAudio(file){
