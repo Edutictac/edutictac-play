@@ -447,7 +447,7 @@ def activity_content(activity: dict) -> dict:
         for index, pair in enumerate(pairs):
             top = (12 + index * row_height) / board_height * 100
             elements.append({"type": {"library": "H5P.AdvancedText 1.1", "params": {"text": f"<p>{matching_side_markup(pair, 'left')}</p>"}}, "x": 2, "y": top, "height": (row_height - 32) / 16, "width": 9.5, "dropZones": [str(zone) for zone in range(count)], "backgroundOpacity": 100, "multiple": False})
-            drop_zones.append({"label": pair["right"], "showLabel": False, "x": 67, "y": (12 + rows[index] * row_height) / board_height * 100, "height": (row_height - 16) / 16, "width": 11.5, "correctElements": [str(index)], "single": True, "autoAlign": True, "backgroundOpacity": 100, "tipsAndFeedback": {"tip": "", "feedbackOnCorrect": t["correct"], "feedbackOnIncorrect": t["incorrect"]}})
+            drop_zones.append({"label": safe_text(pair["right"], 120), "showLabel": False, "x": 67, "y": (12 + rows[index] * row_height) / board_height * 100, "height": (row_height - 16) / 16, "width": 11.5, "correctElements": [str(index)], "single": True, "autoAlign": True, "backgroundOpacity": 100, "tipsAndFeedback": {"tip": "", "feedbackOnCorrect": t["correct"], "feedbackOnIncorrect": t["incorrect"]}})
         for index in order:
             elements.append({"type": {"library": "H5P.AdvancedText 1.1", "params": {"text": f"<p>{matching_side_markup(pairs[index], 'right')}</p>"}}, "x": 34, "y": (12 + rows[index] * row_height) / board_height * 100, "height": (row_height - 16) / 16, "width": 10.5, "dropZones": [], "backgroundOpacity": 0})
         return {
@@ -458,9 +458,11 @@ def activity_content(activity: dict) -> dict:
             "scoreBarLabel": t["scoreBar"], "a11yCheck": t["a11yCheck"], "a11yRetry": t["a11yRetry"],
         }
     if activity.get("type") == "memory":
+        # MemoryGame descodifica imageAlt i després l'assigna a innerHTML: cal
+        # escapar-lo dues vegades perquè el text de l'alumnat no siga mai HTML.
         cards = []
         for index, card in enumerate(activity["cards"]):
-            entry = {"image": {"path": f"card-{index}.{'webp' if card.get('image') else 'svg'}", "mime": "image/webp" if card.get("image") else "image/svg+xml", "width": 320, "height": 180}, "imageAlt": safe_text(card["text"])}
+            entry = {"image": {"path": f"card-{index}.{'webp' if card.get('image') else 'svg'}", "mime": "image/webp" if card.get("image") else "image/svg+xml", "width": 320, "height": 180}, "imageAlt": html.escape(safe_text(card["text"], 120))}
             media = audio_media(card.get("audio"))
             if media:
                 entry["audio"] = [{"path": f"audio-{index}.{media['ext']}", "mime": media["mime"]}]
