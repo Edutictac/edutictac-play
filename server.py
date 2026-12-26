@@ -246,6 +246,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "private, max-age=3600")
+            self.send_header("Content-Security-Policy", "sandbox")
             self.end_headers()
             self.wfile.write(body)
             return
@@ -269,6 +270,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "private, max-age=86400")
+            # Un SVG d'un altre servici, obert a banda, no ha d'actuar com una pàgina de Play.
+            self.send_header("Content-Security-Policy", "sandbox")
             self.end_headers()
             self.wfile.write(body)
             return

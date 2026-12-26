@@ -54,3 +54,18 @@ def post(base, path, payload):
     request = urllib.request.Request(base + path, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(request) as response:
         return json.loads(response.read())
+
+
+def test_public_activity_never_says_which_account_made_it(play):  # noqa: F811
+    request, _, origin, _ = play
+    pupil = activity(request)
+    request("/api/submissions/" + pupil, {"revision": 0}, "student-a")
+    assert request("/api/reviews/" + pupil, {"decision": "approve", "revision": 1}, "teacher")[0] == 200
+    teacher = activity(request, "teacher")
+    for key, owner in ((pupil, "student-a"), (teacher, "teacher")):
+        for path in (f"/api/activities/{key}", "/api/activities", f"/api/activities/{key}/h5p/h5p.json",
+                     f"/api/activities/{key}/h5p/content/content.json"):
+            for user in ("", "student-b"):
+                status, data = request(path, user=user)
+                assert status == 200
+                assert "owner_id" not in json.dumps(data) and owner not in json.dumps(data)
