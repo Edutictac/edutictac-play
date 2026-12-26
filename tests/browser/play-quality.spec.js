@@ -90,6 +90,23 @@ test('el HTML escrito por el alumnado nunca se ejecuta', async ({ page, request 
   }
 });
 
+test('la página y el reproductor bloquean el código en línea', async ({ page, request }) => {
+  const player = await openActivity(page, request, { type: 'true-false', correct: true });
+  await expect(player.getByText('Enunciat visible')).toBeVisible();
+  for (const frame of [page.mainFrame(), player]) {
+    await frame.evaluate(() => {
+      const box = document.createElement('div');
+      box.innerHTML = '<img src="data:," onerror="top.injectat=1">';
+      document.body.append(box);
+      const script = document.createElement('script');
+      script.textContent = 'top.injectat=1';
+      document.body.append(script);
+    });
+  }
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.injectat)).toBeUndefined();
+});
+
 test('en valenciano el reproductor habla valenciano y declara el idioma', async ({ page }) => {
   await openPlay(page, '/play/?lang=va');
   await page.locator('[data-type=dialog-cards]').click();

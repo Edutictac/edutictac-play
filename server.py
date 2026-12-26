@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import re
@@ -65,6 +67,19 @@ from playcore.store import (
 from playcore.validation import VISIBILITIES, validate_activity
 
 LAUNCH_CONTEXTS: dict[str, dict] = {}
+
+
+def script_hash(code: str) -> str:
+    return f"'sha256-{base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()}'"
+
+
+# Només s'executen en línia els scripts d'index.html i el que h5p-standalone
+# (public/assets/main.bundle.js) escriu en el marc del reproductor. Si s'actualitza
+# el reproductor i queda en blanc, la consola del navegador diu l'empremta nova.
+INLINE_SCRIPTS = " ".join([
+    *(script_hash(code) for code in re.findall(r"<script>(.*?)</script>", (PUBLIC_DIR / "index.html").read_text(encoding="utf-8"), re.S)),
+    "'sha256-8CniZYrnO46q7MvZ3m08Wom1HH/ZhyXmm29kBKTV1rk='",
+])
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -794,7 +809,7 @@ class Handler(BaseHTTPRequestHandler):
         commons = self.commons_source()
         self.send_header(
             "Content-Security-Policy",
-            f"default-src 'self'; style-src 'self' 'unsafe-inline'{commons}; script-src 'self' 'unsafe-inline'{commons}; "
+            f"default-src 'self'; style-src 'self' 'unsafe-inline'{commons}; script-src 'self' {INLINE_SCRIPTS}{commons}; "
             f"img-src 'self' data:; media-src 'self' data:; font-src 'self' data:; frame-src 'self'; connect-src 'self'{commons}; "
             "object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
         )
