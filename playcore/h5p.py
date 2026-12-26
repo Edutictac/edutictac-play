@@ -9,6 +9,7 @@ import json
 import math
 import random
 import re
+import textwrap
 import uuid
 from pathlib import Path
 
@@ -39,6 +40,26 @@ def matching_item_markup(item: dict) -> str:
     if not valid_matching_image(image):
         return text
     return f'<img src="{html.escape(image, quote=True)}" alt="{text}" style="max-width:100%;max-height:96px;display:block;margin:auto"><span>{text}</span>'
+
+
+def text_with_breaks(value: object) -> str:
+    """Escaped text that keeps the author's line breaks."""
+
+    return re.sub(r"\r\n|\r|\n", "<br>", safe_text(value))
+
+
+def card_svg(text: str) -> bytes:
+    """Memory card with the whole text, split in lines that fit the picture."""
+
+    size, columns = next(((size, columns) for limit, size, columns in ((44, 24, 21), (84, 20, 26)) if len(text) <= limit), (16, 32))
+    lines = textwrap.wrap(text, columns) or [""]
+    top = 90 - (len(lines) - 1) * size * 0.6
+    spans = "".join(f'<tspan x="160" y="{top + index * size * 1.2:g}">{safe_text(line)}</tspan>' for index, line in enumerate(lines))
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180">'
+        '<rect width="320" height="180" rx="18" fill="#176b5c"/>'
+        f'<text fill="white" font-family="sans-serif" font-size="{size}" text-anchor="middle" dominant-baseline="central">{spans}</text></svg>'
+    ).encode()
 
 
 def h5p_library_for_activity(activity: dict) -> str:
@@ -97,6 +118,8 @@ def clean_credit(value: object) -> str:
 
 def activity_credits(activity: dict) -> list[str]:
     lines = []
+    for child in activity.get("activities", []) if isinstance(activity.get("activities"), list) else []:
+        lines += activity_credits(child)
     for card in activity.get("cards", []) if isinstance(activity.get("cards"), list) else []:
         for field in ("imageCredit", "audioCredit"):
             credit = clean_credit(card.get(field, ""))
@@ -738,7 +761,7 @@ def activity_content(activity: dict) -> dict:
             "wordList": ",".join(activity["words"]),
             "behaviour": {
                 "orientations": {"horizontal": True, "horizontalBack": True, "vertical": True, "verticalUp": True, "diagonal": True, "diagonalBack": True, "diagonalUp": True, "diagonalUpBack": True},
-                "fillPool": "abcdefghijklmnopqrstuvwxyz",
+                "fillPool": "abcdefghijklmnopqrstuvwxyz" + "".join(sorted(set("".join(activity["words"])) - set("abcdefghijklmnopqrstuvwxyz"))),
                 "preferOverlap": True,
                 "showVocabulary": True,
                 "enableShowSolution": True,
@@ -768,7 +791,7 @@ def activity_content(activity: dict) -> dict:
     if activity.get("type") == "mark-words":
         return {
             "taskDescription": safe_text(activity["question"]),
-            "textField": safe_text(activity["text"]),
+            "textField": text_with_breaks(activity["text"]),
             "overallFeedback": [{"from": 0, "to": 99, "feedback": t["tryHarder"]}, {"from": 100, "to": 100, "feedback": t["allCorrect"]}],
             "behaviour": {"enableRetry": True, "enableSolutionsButton": True, "enableCheckButton": True, "showScorePoints": True},
             "checkAnswerButton": t["check"], "submitAnswerButton": t["submit"], "tryAgainButton": t["retryShort"], "showSolutionButton": t["showSolution"],
@@ -813,7 +836,7 @@ def activity_content(activity: dict) -> dict:
     if activity.get("type") == "fill-blanks":
         return {
             "text": f"<p>{safe_text(activity['question'])}</p>",
-            "questions": [f"<p>{safe_text(activity['text'])}</p>"],
+            "questions": [f"<p>{text_with_breaks(activity['text'])}</p>"],
             "overallFeedback": [{"from": 0, "to": 99, "feedback": t["tryHarder"]}, {"from": 100, "to": 100, "feedback": t["allCorrect"]}],
             "showSolutions": t["showSolution"], "tryAgain": t["retryLong"], "checkAnswer": t["check"], "submitAnswer": t["submit"],
             "answeredCorrectly": t["correctAnswer"], "answeredIncorrectly": t["wrongAnswer"], "solutionLabel": t["correctAnswer"] + ":",
@@ -959,7 +982,9 @@ def activity_content(activity: dict) -> dict:
     }
 
 
-def package_files(activity: dict) -> dict[str, bytes]:
+def content_files(activity: dict) -> dict[str, bytes]:
+    """Files of the package that belong to the activity, without libraries."""
+
     if activity.get("type") == "compound":
         main_library = "H5P.QuestionSet"
         dependencies = [
@@ -1105,22 +1130,24 @@ def package_files(activity: dict) -> dict[str, bytes]:
                 if card.get("image"):
                     files[f"content/card-{index}.webp"] = base64.b64decode(card["image"].split(",", 1)[1])
                 else:
-                    text = safe_text(card["text"], 120)
-                    files[f"content/card-{index}.svg"] = (
-                        f'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180">'
-                        f'<rect width="320" height="180" rx="18" fill="#176b5c"/>'
-                        f'<text x="160" y="100" fill="white" font-family="sans-serif" font-size="24" text-anchor="middle">{text}</text></svg>'
-                    ).encode()
+                    files[f"content/card-{index}.svg"] = card_svg(str(card["text"])[:120])
             media = audio_media(card.get("audio"))
             if media:
                 files[f"content/audio-{index}.{media['ext']}"] = media["raw"]
     credits = activity_credits(activity)
     if credits:
         files["content/CREDITS.txt"] = ("Créditos de los medios / Crèdits dels mitjans\n\n" + "\n".join(credits) + "\n").encode()
+    return files
+
+
+def package_files(activity: dict) -> dict[str, bytes]:
+    files = content_files(activity)
     for path in LIBRARIES_DIR.rglob("*"):
         if path.is_file():
             files[str(path.relative_to(LIBRARIES_DIR))] = path.read_bytes()
     return files
+
+
 
 def content_type_for(path: Path) -> str:
     return {

@@ -2,6 +2,7 @@
 
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -140,3 +141,53 @@ def test_sorting_accepts_wrong_answers_and_hides_the_solution_order():
     assert [zone["correctElements"] for zone in task["dropZones"]] == [["0"], ["1"], ["2"]]
     assert [card["y"] for card in cards] != sorted(card["y"] for card in cards)
     assert activity_content(activity)["question"] == content["question"]
+
+
+def test_words_accept_valencian_letters_and_reject_silent_cuts():
+    words = ["façana", "plàtan", "història", "veïna"]
+    assert valid(type="find-words", words=words)["words"] == words
+    pool = activity_content(valid(type="find-words", words=words))["behaviour"]["fillPool"]
+    assert set("".join(words)) <= set(pool)
+    clues = [{"answer": word, "clue": "Pista"} for word in words]
+    assert [word["answer"] for word in valid(type="crossword", words=clues)["words"]] == words
+    clues[0] = {"answer": "electroencefalografista", "clue": "Pista"}
+    _, errors = validate_activity({"type": "crossword", "title": "a", "question": "b", "words": clues})
+    assert errors
+
+
+def test_long_memory_text_is_split_and_never_cut():
+    text = "La fotosíntesi de les plantes verdes transforma la llum del sol en aliment & oxigen"
+    svg = package_files(valid(type="memory", cards=[{"text": text}, {"text": "Gat"}]))["content/card-0.svg"].decode()
+    lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", svg)
+    assert len(lines) > 1 and html.unescape(" ".join(lines)) == text
+
+
+def test_challenge_keeps_the_credits_of_its_steps():
+    credit = "Autoria de prova · CC BY 4.0"
+    step = {"type": "matching", "title": "Pas", "question": "Enunciat", "pairs": [
+        {"left": "a", "right": "b", "leftImage": WEBP, "leftImageCredit": credit}, {"left": "c", "right": "d"},
+    ]}
+    activity = valid(type="compound", activities=[step, {"type": "true-false", "title": "Pas", "question": "Enunciat", "correct": True}])
+    assert credit in package_files(activity)["content/CREDITS.txt"].decode()
+
+
+@pytest.mark.parametrize("kind", ["fill-blanks", "mark-words"])
+def test_texts_keep_the_line_breaks_of_the_author(kind):
+    content = activity_content(valid(type=kind, text="Un *vers*\r\ni un *altre*"))
+    text = content["questions"][0] if kind == "fill-blanks" else content["textField"]
+    assert "*vers*<br>i un" in text
+
+
+@pytest.mark.parametrize("payload", [[], "text", None, 3])
+def test_non_object_payloads_are_rejected(payload):
+    assert validate_activity(payload) == (None, ["Datos no válidos."])
+
+
+def test_only_recent_previews_stay_in_memory(monkeypatch):
+    from playcore import store
+
+    monkeypatch.setattr(store, "PREVIEWS", {})
+    monkeypatch.setattr(store, "MAX_PREVIEWS", 3)
+    for number in range(5):
+        store.remember_preview({"id": f"preview-{number:08d}"})
+    assert list(store.PREVIEWS) == [f"preview-{number:08d}" for number in (2, 3, 4)]

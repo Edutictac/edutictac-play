@@ -10,8 +10,12 @@ from .h5p import COMPOUND_CHILD_TYPES, activity_language, audio_media, clean_cre
 from .store import ID_RE
 
 VISIBILITIES = {"private", "class", "public"}
+# Lletres del valencià i del castellà per a sopes de lletres i encreuats.
+WORD_RE = re.compile(r"[a-zàáèéíïòóúüçñ]+")
 
 def validate_activity(payload: dict) -> tuple[dict | None, list[str]]:
+    if not isinstance(payload, dict):
+        return None, ["Datos no válidos."]
     errors = []
     activity_type = str(payload.get("type", "multiple-choice"))
     title = str(payload.get("title", "")).strip()
@@ -191,7 +195,7 @@ def validate_activity(payload: dict) -> tuple[dict | None, list[str]]:
         cleaned_words = []
         for word in words:
             value = str(word).strip().lower()
-            if value and re.fullmatch(r"[a-záéíóúüñ]+", value) and value not in cleaned_words:
+            if value and WORD_RE.fullmatch(value) and value not in cleaned_words:
                 cleaned_words.append(value)
         if len(cleaned_words) != len(words):
             errors.append("Usa palabras únicas, solo con letras y sin números ni símbolos.")
@@ -262,12 +266,14 @@ def validate_activity(payload: dict) -> tuple[dict | None, list[str]]:
         for word in words:
             answer = str(word.get("answer", "")).strip().lower() if isinstance(word, dict) else ""
             clue = str(word.get("clue", "")).strip()[:300] if isinstance(word, dict) else ""
-            if answer and clue and re.fullmatch(r"[a-záéíóúüñ]+", answer):
-                cleaned_words.append({"answer": answer[:20], "clue": clue})
+            if answer and clue and WORD_RE.fullmatch(answer):
+                cleaned_words.append({"answer": answer, "clue": clue})
         if len(cleaned_words) != len(words):
             errors.append("Cada palabra debe tener una pista y solo contener letras.")
         if len({word["answer"] for word in cleaned_words}) != len(cleaned_words):
             errors.append("No repitas palabras.")
+        if any(len(word["answer"]) > 20 for word in cleaned_words):
+            errors.append("Cada palabra puede tener como máximo 20 letras.")
         if errors:
             return None, errors
         return {"type": activity_type, "title": title[:200], "question": question[:2000], "words": cleaned_words, "answers": [], "language": language, **metadata}, []
