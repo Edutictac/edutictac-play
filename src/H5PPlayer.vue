@@ -20,6 +20,8 @@ watch(()=>props.activity?.id,async id=>{
    themeObserver?.disconnect();const doc=frame?.contentDocument;
    // Sense l'idioma, el lector de pantalla llegiria l'activitat amb veu anglesa.
    if(doc?.documentElement){doc.documentElement.lang=props.activity?.language||'es';doc.title=props.activity?.title||'';}
+   // Amb text seleccionat, WebKit inicia l'arrossegament natiu i la targeta es queda penjada.
+   if(doc?.head&&!doc.getElementById('play-drag-style')){const style=doc.createElement('style');style.id='play-drag-style';style.textContent='.ui-draggable{-webkit-user-select:none;user-select:none}';doc.head.append(style);}
    const apply=()=>doc?.querySelectorAll('.h5p-dragquestion').forEach(element=>element.classList.add('h5p-theme'));
    themeObserver=new MutationObserver(apply);
    if(doc?.body)themeObserver.observe(doc.body,{childList:true,subtree:true});apply();

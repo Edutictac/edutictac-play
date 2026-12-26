@@ -4814,7 +4814,10 @@ var Co = { class: "compound-step" }, wo = { class: "section-heading" }, To = { c
 					let f = () => {
 						d?.disconnect();
 						let e = u?.contentDocument;
-						e?.documentElement && (e.documentElement.lang = t.activity?.language || "es", e.title = t.activity?.title || "");
+						if (e?.documentElement && (e.documentElement.lang = t.activity?.language || "es", e.title = t.activity?.title || ""), e?.head && !e.getElementById("play-drag-style")) {
+							let t = e.createElement("style");
+							t.id = "play-drag-style", t.textContent = ".ui-draggable{-webkit-user-select:none;user-select:none}", e.head.append(t);
+						}
 						let n = () => e?.querySelectorAll(".h5p-dragquestion").forEach((e) => e.classList.add("h5p-theme"));
 						d = new MutationObserver(n), e?.body && d.observe(e.body, {
 							childList: !0,

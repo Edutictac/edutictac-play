@@ -23,12 +23,15 @@ async function drop(page, player, text, zone) {
   const card = player.locator('.h5p-draggable').filter({ hasText: text });
   const target = player.locator('.h5p-dropzone').nth(zone);
   await card.scrollIntoViewIfNeeded();
+  // Les targetes tornen al seu lloc amb una animació: cal agafar-les quietes.
+  await expect.poll(() => player.evaluate(() => H5P.jQuery('.h5p-draggable:animated').length)).toBe(0);
   const from = await card.boundingBox();
   const to = await target.boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
   await page.mouse.up();
+  await expect(card).toHaveClass(/h5p-dropped/);
 }
 
 test('clasificar: se ve el enunciado, se puede fallar y se puede acertar', async ({ page, request }) => {
@@ -37,6 +40,8 @@ test('clasificar: se ve el enunciado, se puede fallar y se puede acertar', async
     items: [{ text: 'Gat', category: 0 }, { text: 'Àguila', category: 1 }, { text: 'Gos', category: 0 }],
   });
   await expect(player.getByText('Enunciat visible')).toBeVisible();
+  // Sense això, amb ratolí o trackpad la segona targeta es queda penjada en WebKit (iPad).
+  await expect(player.locator('.h5p-draggable').first()).toHaveCSS('user-select', 'none');
   await drop(page, player, 'Gat', 1);
   await drop(page, player, 'Àguila', 1);
   await drop(page, player, 'Gos', 0);
