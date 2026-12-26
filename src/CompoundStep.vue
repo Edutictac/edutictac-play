@@ -4,14 +4,18 @@ import {newActivity,clone,CHILD_TYPES,TYPE_LABELS} from './model.js';
 const props=defineProps({step:Object,index:Number,t:Function,disabled:Boolean});
 const emit=defineEmits(['remove']);
 const answers=ref(''),pairs=ref(''),categories=ref(''),items=ref('');const drafts={};
-function refresh(){const s=props.step;answers.value=(s.answers||[]).map(a=>(a.correct?'*':'')+a.text).join('\n');pairs.value=(s.pairs||[]).map(p=>p.left+' | '+p.right).join('\n');categories.value=(s.categories||[]).map(c=>c.name).join(', ');items.value=(s.items||[]).map(i=>i.text+' | '+i.category).join('\n');}
+function refresh(){const s=props.step;answers.value=(s.answers||[]).map(a=>(a.correct?'*':'')+a.text).join('\n');pairs.value=(s.pairs||[]).map(p=>p.left+' | '+p.right).join('\n');categories.value=(s.categories||[]).map(c=>c.name).join(', ');items.value=(s.items||[]).map(i=>i.text+' | '+(i.category+1)).join('\n');}
+// Les línies en blanc (per exemple, un salt final) no són elements.
+const lines=value=>value.split('\n').filter(line=>line.trim());
+// L'autoria escriu 1, 2, 3…; el model compta des de 0. En ordenar, el número és opcional.
+function category(cell,index){const text=(cell||'').trim();return text?Number(text)-1:props.step.type==='ordering'?index:-1;}
 function changeType(type){const previous=props.step;drafts[previous.type]=clone(previous);Object.assign(previous,drafts[type]||newActivity(type),{type,title:previous.title,question:previous.question});refresh();}
 function parse(field,value){
  const s=props.step;
- if(field==='answers'){answers.value=value;s.answers=value.split('\n').map(text=>({text:text.replace(/^\*/, '').trim(),correct:text.trim().startsWith('*')}));}
- if(field==='pairs'){pairs.value=value;s.pairs=value.split('\n').map((line,i)=>{const cells=line.split('|');return {...s.pairs?.[i],left:(cells[0]||'').trim(),right:(cells[1]||'').trim()};});}
+ if(field==='answers'){answers.value=value;s.answers=lines(value).map(text=>({text:text.trim().replace(/^\*/, '').trim(),correct:text.trim().startsWith('*')}));}
+ if(field==='pairs'){pairs.value=value;s.pairs=lines(value).map((line,i)=>{const cells=line.split('|');return {...s.pairs?.[i],left:(cells[0]||'').trim(),right:(cells[1]||'').trim()};});}
  if(field==='categories'){categories.value=value;s.categories=value.split(',').map(name=>({name:name.trim()}));}
- if(field==='items'){items.value=value;s.items=value.split('\n').map((line,i)=>{const cells=line.split('|');return {...s.items?.[i],text:(cells[0]||'').trim(),category:Number((cells[1]||'').trim())};});}
+ if(field==='items'){items.value=value;s.items=lines(value).map((line,i)=>{const cells=line.split('|');return {...s.items?.[i],text:(cells[0]||'').trim(),category:category(cells[1],i)};});}
 }
 watch(()=>props.step,refresh,{immediate:true});
 </script>

@@ -2,17 +2,27 @@ export const TYPES=['multiple-choice','true-false','memory','matching','classify
 export const CHILD_TYPES=['multiple-choice','true-false','fill-blanks','drag-text','mark-words','matching','classify','ordering'];
 export const TYPE_LABELS={'multiple-choice':'multipleChoice','true-false':'trueFalse',memory:'memory',matching:'matching',classify:'classify',ordering:'ordering','fill-blanks':'fillBlanks','find-words':'findWords','drag-text':'dragText','mark-words':'markWords','dialog-cards':'dialogCards',crossword:'crossword',compound:'compound.card'};
 export const clone=value=>JSON.parse(JSON.stringify(value));
-export function newActivity(type='multiple-choice'){
+// Exemples inicials en l'idioma de la interfície.
+const EXAMPLES={
+ es:{words:['agua','tierra','planta','animal'],cards:[['Capital de Francia','París'],['Planeta rojo','Marte'],['2 + 2','4']],crossword:[['planeta','Cuerpo que gira alrededor de una estrella'],['océano','Gran extensión de agua salada'],['montaña','Elevación natural del terreno'],['bosque','Lugar poblado de árboles']]},
+ ca:{words:['aigua','terra','planta','animal'],cards:[['Capital de França','París'],['Planeta roig','Mart'],['2 + 2','4']],crossword:[['planeta','Cos que gira al voltant d’una estrela'],['oceà','Gran extensió d’aigua salada'],['muntanya','Elevació natural del terreny'],['bosc','Lloc poblat d’arbres']]},
+ en:{words:['water','earth','plant','animal'],cards:[['Capital of France','Paris'],['Red planet','Mars'],['2 + 2','4']],crossword:[['planet','It moves around a star'],['ocean','Large area of salt water'],['mountain','Natural rise of the land'],['forest','Place full of trees']]},
+};
+// Lletres del valencià i del castellà, com en playcore/validation.py.
+const WORD=/^[a-zàáèéíïòóúüçñ]+$/i;
+export const maxCategories=type=>type==='ordering'?12:4;
+export function newActivity(type='multiple-choice',language='es'){
+ const example=EXAMPLES[language==='va'?'ca':language]||EXAMPLES.es;
  const a={type,title:'',question:'',subject:'',educational_stage:'',educational_level:'',tags:[]};
  if(type==='multiple-choice')a.answers=[{text:'',correct:true},{text:'',correct:false}];
  if(type==='true-false')a.correct=true;
  if(type==='memory')a.cards=[{text:'',image:'',imageCredit:'',audio:'',audioCredit:''},{text:'',image:'',imageCredit:'',audio:'',audioCredit:''}];
  if(type==='matching')a.pairs=[{left:'',right:'',leftImage:'',leftImageCredit:'',rightImage:'',rightImageCredit:''},{left:'',right:'',leftImage:'',leftImageCredit:'',rightImage:'',rightImageCredit:''}];
- if(['classify','ordering'].includes(type)){a.categories=(type==='ordering'?['1','2','3']:['','']).map(name=>({name}));a.items=Array.from({length:3},()=>({text:'',category:0,image:'',imageCredit:''}));}
+ if(['classify','ordering'].includes(type)){a.categories=(type==='ordering'?['1','2','3']:['','']).map(name=>({name}));a.items=Array.from({length:3},(_,i)=>({text:'',category:type==='ordering'?i:0,image:'',imageCredit:''}));}
  if(['fill-blanks','drag-text','mark-words'].includes(type))a.text='';
- if(type==='find-words')a.words=['agua','tierra','planta','animal'];
- if(type==='dialog-cards')a.cards=[{front:'Capital de Francia',back:'París',audio:'',audioCredit:''},{front:'Planeta rojo',back:'Marte',audio:'',audioCredit:''},{front:'2 + 2',back:'4',audio:'',audioCredit:''}];
- if(type==='crossword')a.words=[{answer:'planeta',clue:'Cuerpo que gira alrededor de una estrella'},{answer:'océano',clue:'Gran extensión de agua salada'},{answer:'montaña',clue:'Elevación natural del terreno'},{answer:'bosque',clue:'Lugar poblado de árboles'}];
+ if(type==='find-words')a.words=[...example.words];
+ if(type==='dialog-cards')a.cards=example.cards.map(([front,back])=>({front,back,audio:'',audioCredit:''}));
+ if(type==='crossword')a.words=example.crossword.map(([answer,clue])=>({answer,clue}));
  if(type==='compound'){a.activities=[newActivity(),newActivity()];a.passPercentage=60;a.randomQuestions=false;}
  return a;
 }
@@ -32,11 +42,11 @@ export function validate(a,t){
  if(a.type==='multiple-choice'){add(a.answers.length<2||a.answers.length>8||a.answers.some(v=>!v.text.trim()),'answers');add(!a.answers.some(v=>v.correct),'correct');}
  if(a.type==='memory')add(a.cards.length<2||a.cards.length>12||a.cards.some(v=>!v.text.trim()),'cards');
  if(a.type==='matching')add(a.pairs.length<2||a.pairs.length>8||a.pairs.some(v=>!v.left.trim()||!v.right.trim()),'pairs');
- if(['classify','ordering'].includes(a.type)){add(a.categories.length<2||a.categories.length>12||a.categories.some(v=>!v.name.trim()),'categories');add(a.items.length<3||a.items.length>12||a.items.some(v=>!v.text.trim()||!Number.isInteger(Number(v.category))||v.category<0||v.category>=a.categories.length),'items');}
+ if(['classify','ordering'].includes(a.type)){add(a.categories.length<2||a.categories.length>maxCategories(a.type)||a.categories.some(v=>!v.name.trim()),a.type==='ordering'?'positions':'categories');add(a.items.length<3||a.items.length>12||a.items.some(v=>!v.text.trim()||!Number.isInteger(Number(v.category))||v.category<0||v.category>=a.categories.length),'items');}
  if(['fill-blanks','drag-text','mark-words'].includes(a.type))add(!/\*[^*]+\*/.test(a.text),'fillBlanks');
  if(a.type==='dialog-cards')add(a.cards.length<3||a.cards.length>15||a.cards.some(v=>!v.front.trim()||!v.back.trim()),'dialogCards');
- if(a.type==='crossword'){add(a.words.length<4||a.words.length>10||a.words.some(v=>!/^[a-záéíóúüñ]+$/i.test(v.answer)||v.answer.length>20||!v.clue.trim()),'crossword');add(new Set(a.words.map(v=>v.answer.toLowerCase())).size!==a.words.length,'crosswordUnique');}
- if(a.type==='find-words'){add(a.words.length<4||a.words.length>12||a.words.some(v=>!/^[a-záéíóúüñ]+$/i.test(v)||v.length>15),'findWords');add(new Set(a.words.map(v=>v.toLowerCase())).size!==a.words.length,'findWordsUnique');}
+ if(a.type==='crossword'){add(a.words.length<4||a.words.length>10||a.words.some(v=>!WORD.test(v.answer.trim())||v.answer.length>20||!v.clue.trim()),'crossword');add(new Set(a.words.map(v=>v.answer.trim().toLowerCase())).size!==a.words.length,'crosswordUnique');}
+ if(a.type==='find-words'){add(a.words.length<4||a.words.length>12||a.words.some(v=>!WORD.test(v.trim())||v.length>15),'findWords');add(new Set(a.words.map(v=>v.trim().toLowerCase())).size!==a.words.length,'findWordsUnique');}
  if(a.type==='compound'){
   if(a.activities.length<2||a.activities.length>10||!Number.isFinite(a.passPercentage)||a.passPercentage<0||a.passPercentage>100)errors.push(t('compound.error'));
   a.activities.forEach((child,i)=>errors.push(...validate(child,t).map(error=>`${i+1}. ${error}`)));
