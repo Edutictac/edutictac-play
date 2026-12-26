@@ -75,7 +75,7 @@ export function usePlay(){
    saved.value=data;if(!preview)await loadPublication();if(current!==epoch||!active)return;view.value='previewPanel';message.value=preview?'':'saved';messageError.value=false;
    if(!preview)localStorage.removeItem(DRAFT);
    history.replaceState({},'',preview?base+'/'+bridge.query():base+'/'+data.id+bridge.query());
-  }catch(error){if(current===epoch&&active){const text=error.details?.join(' ');formError.value=error.status===401?t('loginToSave'):error.status===413?t('errors.tooLarge'):text||t(preview?'previewError':'saveError');message.value='saveError';messageError.value=true;}}
+  }catch(error){if(current===epoch&&active){const text=error.details?.join(' ');formError.value=error.status===401?t('loginToSave'):error.status===413?t('errors.tooLarge'):error.status===507?t('errors.storageFull'):text||t(preview?'previewError':'saveError');message.value='saveError';messageError.value=true;}}
   finally{if(current===epoch)busy.value=false;}
  }
  async function loadLibrary(){

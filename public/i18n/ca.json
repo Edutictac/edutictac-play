@@ -47,6 +47,7 @@
     "crossword": "Afig entre 4 i 10 paraules amb pista, de 20 lletres com a màxim i sense espais ni símbols.",
     "crosswordUnique": "No repetisques paraules.",
     "positions": "Afig entre 2 i 12 posicions.",
+    "storageFull": "No queda espai per a guardar activitats sense compte. Torna-ho a intentar més tard.",
     "tooLarge": "L’activitat ocupa massa. Usa menys imatges o sons."
   },
   "matching": "Relacionar",

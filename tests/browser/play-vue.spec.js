@@ -151,3 +151,18 @@ test('tema compartit en el shell de Play',async({page})=>{
  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe('rgb(17, 26, 24)');
 });
+
+test('la quota de la demo s’explica en l’idioma del formulari',async({page})=>{
+ await mock(page,{config:{demo:true,integrated:false}});
+ await page.route('**/play/api/activities',route=>route.fulfill({status:507,json:{errors:['No queda espacio para guardar actividades sin cuenta. Inténtalo más tarde.']}}));
+ await page.locator('[data-type=true-false]').click();
+ await page.locator('#title').fill('Prova');
+ await page.locator('#question').fill('Enunciat');
+ for(const [lang,text] of [['es','No queda espacio para guardar actividades sin cuenta. Inténtalo más tarde.'],['va','No queda espai per a guardar activitats sense compte. Torna-ho a intentar més tard.']]){
+  await page.locator('#language').selectOption(lang);
+  await expect(page.locator('html')).toHaveAttribute('lang',lang==='va'?'ca':lang);
+  await page.locator('#save').click();
+  await expect(page.locator('#formError')).toHaveText(text);
+  await expect(page.locator('#title')).toHaveValue('Prova');
+ }
+});

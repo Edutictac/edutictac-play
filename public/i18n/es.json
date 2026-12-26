@@ -47,6 +47,7 @@
     "crossword": "Añade entre 4 y 10 palabras con pista, de 20 letras como máximo y sin espacios ni símbolos.",
     "crosswordUnique": "No repitas palabras.",
     "positions": "Añade entre 2 y 12 posiciones.",
+    "storageFull": "No queda espacio para guardar actividades sin cuenta. Inténtalo más tarde.",
     "tooLarge": "La actividad ocupa demasiado. Usa menos imágenes o sonidos."
   },
   "matching": "Relacionar",

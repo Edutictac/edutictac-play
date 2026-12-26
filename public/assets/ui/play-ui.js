@@ -3351,7 +3351,7 @@ function So() {
 		} catch (e) {
 			if (m === j && P) {
 				let t = e.details?.join(" ");
-				d.value = e.status === 401 ? a("loginToSave") : e.status === 413 ? a("errors.tooLarge") : t || a(n ? "previewError" : "saveError"), f.value = "saveError", p.value = !0;
+				d.value = e.status === 401 ? a("loginToSave") : e.status === 413 ? a("errors.tooLarge") : e.status === 507 ? a("errors.storageFull") : t || a(n ? "previewError" : "saveError"), f.value = "saveError", p.value = !0;
 			}
 		} finally {
 			m === j && (c.value = !1);

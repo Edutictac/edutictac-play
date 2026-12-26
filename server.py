@@ -515,7 +515,7 @@ class Handler(BaseHTTPRequestHandler):
             activity["owner_key_hash"] = creator_hash
         activity["createdAt"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
         if not save_activity(activity, max_bytes=0 if identity else ANONYMOUS_MAX_BYTES):
-            self.send_json(HTTPStatus.INSUFFICIENT_STORAGE, {"errors": ["No queda espacio para guardar actividades sin cuenta. Descarga el archivo .h5p o inténtalo más tarde."]})
+            self.send_json(HTTPStatus.INSUFFICIENT_STORAGE, {"errors": ["No queda espacio para guardar actividades sin cuenta. Inténtalo más tarde."]})
             return
         self.send_json(HTTPStatus.CREATED, public_activity(activity, creator_hash))
 

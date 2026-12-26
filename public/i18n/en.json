@@ -47,6 +47,7 @@
     "crossword": "Add between 4 and 10 words with a clue, of up to 20 letters and without spaces or symbols.",
     "crosswordUnique": "Do not repeat words.",
     "positions": "Add between 2 and 12 positions.",
+    "storageFull": "There is no space left to save activities without an account. Try again later.",
     "tooLarge": "The activity is too large. Use fewer images or sounds."
   },
   "matching": "Matching",
