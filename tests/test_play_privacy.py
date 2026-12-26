@@ -115,3 +115,15 @@ def test_previews_do_not_fill_the_memory(monkeypatch):
     assert "preview-00000019" in store.PREVIEWS
     store.remember_preview({"id": "preview-enormous", "text": "x" * 5000})
     assert list(store.PREVIEWS) == ["preview-enormous"]
+
+
+def test_anonymous_storage_limit_is_optional(server):
+    unlimited = server()
+    for _ in range(3):
+        post(unlimited, "/api/activities", QUIZ)
+    limited = server(PLAY_ANONYMOUS_MAX_BYTES="1")
+    with pytest.raises(urllib.error.HTTPError) as error:
+        post(limited, "/api/activities", QUIZ)
+    assert error.value.code == 507
+    assert json.loads(error.value.read())["errors"]
+    assert post(limited, "/api/previews", QUIZ)["id"].startswith("preview-")
