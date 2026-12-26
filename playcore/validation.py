@@ -6,7 +6,7 @@ import re
 
 from .catalog import read_catalog
 from .config import PLAY_CONTROLLED_CATALOG
-from .h5p import COMPOUND_CHILD_TYPES, activity_language, audio_media, clean_credit, valid_matching_image
+from .h5p import COMPOUND_CHILD_TYPES, activity_language, audio_media, clean_credit, is_valencian, valid_matching_image
 from .store import ID_RE
 
 VISIBILITIES = {"private", "class", "public"}
@@ -316,6 +316,8 @@ def activity_metadata(payload: dict) -> tuple[dict, list[str]]:
         "license": str(payload.get("license", "CC BY-SA") or "CC BY-SA").strip()[:80],
         "author_pseudonym": str(payload.get("author_pseudonym", "")).strip()[:120],
     }
+    if is_valencian(payload):
+        metadata["language_variant"] = "va"
     tags = payload.get("tags", [])
     if tags is None:
         tags = []

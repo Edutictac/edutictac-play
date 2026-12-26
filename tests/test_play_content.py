@@ -1,6 +1,7 @@
 """Contingut H5P que genera Play, sense arrancar el servidor."""
 
 import html
+import json
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
-from playcore.h5p import activity_content, package_files  # noqa: E402
+from playcore.h5p import H5P_TEXT, VALENCIAN_TEXT, activity_content, package_files  # noqa: E402
 from playcore.validation import validate_activity  # noqa: E402
 
 PAYLOAD = '<img src=x onerror="alert(1)">'
@@ -33,3 +34,70 @@ def test_memory_alternative_text_survives_two_html_passes():
     # MemoryGame descodifica el text una vegada i després l'assigna a innerHTML.
     assert "<" not in html.unescape(alternatives[0])
     assert [html.unescape(html.unescape(value)) for value in alternatives] == [PAYLOAD, "Tom & Jerry"]
+
+
+SAMPLES = {
+    "multiple-choice": {"answers": [{"text": "a", "correct": True}, {"text": "b", "correct": False}]},
+    "true-false": {"correct": True},
+    "memory": {"cards": [{"text": "a"}, {"text": "b"}]},
+    "matching": {"pairs": [{"left": "a", "right": "b"}, {"left": "c", "right": "d"}]},
+    "classify": {"categories": [{"name": "a"}, {"name": "b"}], "items": [{"text": value, "category": 0} for value in "abc"]},
+    "ordering": {"categories": [{"name": value} for value in "123"], "items": [{"text": value, "category": index} for index, value in enumerate("abc")]},
+    "fill-blanks": {"text": "Una *paraula* sola"},
+    "drag-text": {"text": "Una *paraula* sola"},
+    "mark-words": {"text": "Una *paraula* sola"},
+    "find-words": {"words": ["casa", "gat", "gos", "peix"]},
+    "dialog-cards": {"cards": [{"front": value, "back": value} for value in "abc"]},
+    "crossword": {"words": [{"answer": value, "clue": "x"} for value in ("casa", "gat", "gos", "peix")]},
+}
+SAMPLES["compound"] = {"activities": [
+    {"type": kind, "title": "Pas", "question": "Enunciat", **SAMPLES[kind]} for kind in ("true-false", "matching")
+]}
+LIBRARIES = Path(__file__).parents[1] / "h5p-libraries"
+
+
+def missing_texts(fields, value, prefix=""):
+    """Textos amb valor per defecte (en anglés) que l'exportació no indica."""
+
+    value = value if isinstance(value, dict) else {}
+    for field in fields:
+        name = field.get("name")
+        if field.get("type") == "group":
+            if len(field["fields"]) > 1:
+                yield from missing_texts(field["fields"], value.get(name), f"{prefix}{name}.")
+        elif field.get("type") == "text" and field.get("default") and name not in value:
+            yield prefix + name
+
+
+@pytest.mark.parametrize("kind", SAMPLES)
+def test_player_never_falls_back_to_english_defaults(kind):
+    activity = valid(type=kind, **SAMPLES[kind])
+    library = json.loads(package_files(activity)["h5p.json"])["mainLibrary"]
+    folder = next(LIBRARIES.glob(f"{library}-*"))
+    semantics = json.loads((folder / "semantics.json").read_text(encoding="utf-8"))
+    missing = set(missing_texts(semantics, activity_content(activity))) - {"lookNFeel.themeColor"}
+    assert not missing
+
+
+def test_every_language_defines_the_same_player_texts():
+    assert set(H5P_TEXT["es"]) == set(H5P_TEXT["ca"]) == set(H5P_TEXT["en"]) == set(VALENCIAN_TEXT)
+
+
+@pytest.mark.parametrize("kind", SAMPLES)
+def test_valencian_activities_do_not_mix_spanish(kind):
+    activity = valid(type=kind, **{**SAMPLES[kind], "language": "va"})
+    assert activity["language"] == "ca" and activity["language_variant"] == "va"
+    assert json.loads(package_files(activity)["h5p.json"])["language"] == "ca"
+    content = json.dumps(activity_content(activity), ensure_ascii=False)
+    for spanish in ("Comprobar", "Siguiente", "Intentarlo", "Posición", "Puntuación", "Mostrar", "palabra"):
+        assert spanish not in content
+
+
+def test_valencian_true_false_uses_valencian_forms():
+    texts = activity_content(valid(type="true-false", correct=True, language="va"))["l10n"]
+    assert (texts["trueText"], texts["falseText"], texts["checkAnswer"]) == ("Verdader", "Fals", "Comprova")
+
+
+def test_fill_blanks_shows_the_question_written_by_the_author():
+    content = activity_content(valid(type="fill-blanks", text="El *Sol* crema"))
+    assert content["text"] == "<p>Enunciat</p>"
