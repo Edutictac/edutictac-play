@@ -127,3 +127,23 @@ def test_anonymous_storage_limit_is_optional(server):
     assert error.value.code == 507
     assert json.loads(error.value.read())["errors"]
     assert post(limited, "/api/previews", QUIZ)["id"].startswith("preview-")
+
+
+def test_storage_limit_counts_the_saved_json(server, tmp_path):
+    base = server(PLAY_ANONYMOUS_MAX_BYTES=str(len(json.dumps(QUIZ))))
+    with pytest.raises(urllib.error.HTTPError) as error:
+        post(base, "/api/activities", QUIZ)
+    assert error.value.code == 507
+    assert not list((tmp_path / "data").glob("activities/*/activity.json"))
+
+
+def test_storage_limit_allows_exactly_one_concurrent_save(monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setattr(store, "ACTIVITIES_DIR", tmp_path)
+    items = [dict(QUIZ, title="Qüestió", id=f"{i:08d}") for i in range(4)]
+    size = len(json.dumps(items[0], ensure_ascii=False, indent=2).encode())
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda item: store.save_activity(item, max_bytes=size), items))
+    assert results.count(True) == 1
+    assert [file.stat().st_size for file in tmp_path.glob("*/activity.json")] == [size]

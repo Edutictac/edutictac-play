@@ -23,6 +23,7 @@ PREVIEW_SIZES: dict[str, int] = {}
 MAX_PREVIEWS = 200
 MAX_PREVIEW_BYTES = 128 * 1024 * 1024
 PREVIEW_LOCK = threading.Lock()
+STORAGE_LOCK = threading.Lock()
 
 ACTIVITY_ID_PATTERN = r"(?:[A-Za-z0-9]{8}|preview-[A-Za-z0-9]{8})"
 
@@ -45,23 +46,42 @@ def remember_preview(activity: dict) -> None:
             PREVIEW_SIZES.pop(old, None)
 
 
-def save_activity(activity: dict) -> None:
+def save_activity(activity: dict, max_bytes: int = 0) -> bool:
+    body = json.dumps(activity, ensure_ascii=False, indent=2).encode("utf-8")
+    if not max_bytes:
+        _write_activity(activity, body)
+        return True
+    # El servidor atén peticions en paral·lel. El recompte i el desament
+    # han de ser una sola operació per a les altes amb quota.
+    with STORAGE_LOCK:
+        remaining = max_bytes - len(body)
+        if remaining < 0:
+            return False
+        for file in ACTIVITIES_DIR.glob("*/activity.json"):
+            try:
+                remaining -= file.stat().st_size
+            except FileNotFoundError:
+                # La neteja pot retirar una activitat mentre recorrem la carpeta.
+                continue
+            if remaining < 0:
+                return False
+        _write_activity(activity, body)
+        return True
+
+
+def _write_activity(activity: dict, body: bytes) -> None:
     folder = ACTIVITIES_DIR / activity["id"]
     folder.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(prefix='.activity-', dir=folder)
     try:
-        with os.fdopen(handle, 'w', encoding='utf-8') as stream:
-            json.dump(activity, stream, ensure_ascii=False, indent=2)
+        with os.fdopen(handle, 'wb') as stream:
+            stream.write(body)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, folder / 'activity.json')
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
-
-
-def stored_bytes() -> int:
-    return sum(file.stat().st_size for file in ACTIVITIES_DIR.glob("*/activity.json"))
 
 
 def read_activity(activity_id: str) -> dict | None:

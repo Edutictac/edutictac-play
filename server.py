@@ -62,7 +62,6 @@ from playcore.store import (
     read_activity,
     remember_preview,
     save_activity,
-    stored_bytes,
 )
 from playcore.validation import VISIBILITIES, validate_activity
 
@@ -501,9 +500,6 @@ class Handler(BaseHTTPRequestHandler):
         if requested_visibility not in VISIBILITIES:
             self.send_json(HTTPStatus.UNPROCESSABLE_ENTITY, {"errors": ["Visibilidad no válida."]})
             return
-        if not identity and ANONYMOUS_MAX_BYTES and stored_bytes() + length > ANONYMOUS_MAX_BYTES:
-            self.send_json(HTTPStatus.INSUFFICIENT_STORAGE, {"errors": ["No queda espacio para guardar actividades sin cuenta. Descarga el archivo .h5p o inténtalo más tarde."]})
-            return
         activity['visibility'] = 'private' if student else requested_visibility if identity else 'public'
         if student:
             activity['owner_group_id'] = authenticated['group_id']
@@ -518,7 +514,9 @@ class Handler(BaseHTTPRequestHandler):
         if creator_hash:
             activity["owner_key_hash"] = creator_hash
         activity["createdAt"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
-        save_activity(activity)
+        if not save_activity(activity, max_bytes=0 if identity else ANONYMOUS_MAX_BYTES):
+            self.send_json(HTTPStatus.INSUFFICIENT_STORAGE, {"errors": ["No queda espacio para guardar actividades sin cuenta. Descarga el archivo .h5p o inténtalo más tarde."]})
+            return
         self.send_json(HTTPStatus.CREATED, public_activity(activity, creator_hash))
 
     def discard_body(self, length: int) -> None:
