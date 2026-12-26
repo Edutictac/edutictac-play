@@ -101,3 +101,42 @@ def test_valencian_true_false_uses_valencian_forms():
 def test_fill_blanks_shows_the_question_written_by_the_author():
     content = activity_content(valid(type="fill-blanks", text="El *Sol* crema"))
     assert content["text"] == "<p>Enunciat</p>"
+
+
+WEBP = "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoCAAIAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA="
+
+
+@pytest.mark.parametrize("kind,categories,items", [
+    ("classify", 2, 3), ("classify", 4, 12), ("ordering", 3, 3), ("ordering", 12, 12), ("ordering", 2, 12),
+])
+@pytest.mark.parametrize("text,image", [("Gat", ""), ("Paraules llargues de prova " * 5, WEBP)])
+def test_sorting_board_has_room_for_everything(kind, categories, items, text, image):
+    activity = valid(
+        type=kind,
+        categories=[{"name": f"Categoria {index}"} for index in range(categories)],
+        items=[{"text": f"{index} {text}", "category": index % categories, "image": image} for index in range(items)],
+    )
+    question = activity_content(activity)["question"]
+    size = question["settings"]["size"]
+    task = question["task"]
+    boxes = [
+        (part["x"] * size["width"] / 100, part["y"] * size["height"] / 100, part["width"] * 16, part["height"] * 16)
+        for part in task["elements"] + task["dropZones"]
+    ]
+    for x, y, width, height in boxes:
+        assert x >= 0 and y >= 0 and x + width <= size["width"] and y + height <= size["height"]
+    for index, (x, y, width, height) in enumerate(boxes):
+        for other_x, other_y, other_width, other_height in boxes[index + 1:]:
+            assert x + width <= other_x or other_x + other_width <= x or y + height <= other_y or other_y + other_height <= y
+
+
+def test_sorting_accepts_wrong_answers_and_hides_the_solution_order():
+    activity = valid(type="ordering", **SAMPLES["ordering"])
+    content = activity_content(activity)
+    task = content["question"]["task"]
+    cards = task["elements"][:3]
+    assert content["behaviour"]["showTitle"] is True
+    assert all(card["dropZones"] == ["0", "1", "2"] for card in cards)
+    assert [zone["correctElements"] for zone in task["dropZones"]] == [["0"], ["1"], ["2"]]
+    assert [card["y"] for card in cards] != sorted(card["y"] for card in cards)
+    assert activity_content(activity)["question"] == content["question"]

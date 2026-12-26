@@ -249,7 +249,7 @@ def test_classify_h5p_export():
             assert {"h5p.json", "content/content.json", "H5P.DragQuestion-1.15/library.json"} <= names
             content = json.loads(archive.read("content/content.json"))
             assert content["question"]["task"]["dropZones"][0]["correctElements"] == ["0", "2"]
-            assert content["question"]["task"]["elements"][1]["dropZones"] == ["1"]
+            assert content["question"]["task"]["elements"][1]["dropZones"] == ["0", "1"]
     finally:
         process.terminate()
         process.wait(timeout=3)

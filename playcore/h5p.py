@@ -613,6 +613,85 @@ def drag_question_text(t: dict[str, str]) -> dict:
     }
 
 
+def shuffled(count: int, seed: object) -> list[int]:
+    """Stable order for the player that never repeats the author's order."""
+
+    order = list(range(count))
+    random.Random(json.dumps(seed, sort_keys=True)).shuffle(order)
+    return order[1:] + order[:1] if order == list(range(count)) else order
+
+
+def sorting_content(activity: dict, t: dict[str, str]) -> dict:
+    """Board for classify and ordering.
+
+    H5P usa percentatges per a x/y, però em per a amplària/altura. Tot es
+    calcula en píxels del tauler (1 em = 16) i es convertix al final.
+    """
+
+    items = activity["items"]
+    categories = activity["categories"]
+    ordering = activity["type"] == "ordering"
+    board_width, margin, gap = 620, 12, 8
+    card_width = 240 if ordering else 184
+    lines = max(math.ceil(len(item["text"]) / (24 if ordering else 17)) for item in items)
+    card_height = max(44, lines * 17 + 26) + (100 if any(item.get("image") for item in items) else 0)
+    expected = [sum(1 for item in items if int(item["category"]) == index) for index in range(len(categories))]
+    names = [f"{t['position']} {index + 1}" if ordering else category["name"] for index, category in enumerate(categories)]
+    order = shuffled(len(items), items)
+    cards: dict[int, tuple[int, int]] = {}
+    zones = []
+    if ordering:
+        # Targetes a l'esquerra; a la dreta, cada posició amb el seu número.
+        zone_height = max(1, *expected) * (card_height + 4) + 6
+        for row, index in enumerate(order):
+            cards[index] = (margin, margin + row * (card_height + gap))
+        zones = [(358, margin + row * (zone_height + gap), 250, zone_height) for row in range(len(categories))]
+    else:
+        # Targetes en tres columnes a dalt; davall, una franja per categoria.
+        for place, index in enumerate(order):
+            cards[index] = (margin + (place % 3) * (card_width + 22), margin + (place // 3) * (card_height + gap))
+        top = margin + math.ceil(len(items) / 3) * (card_height + gap) + 28
+        zone_height = math.ceil(min(len(items), max(expected) + 1) / 3) * (card_height + 4) + 8
+        zones = [(margin, top + row * (zone_height + 34), 596, zone_height) for row in range(len(categories))]
+    board_height = max(310, margin + max(
+        max(y + card_height for _, y in cards.values()),
+        max(y + height for _, y, _, height in zones),
+    ))
+
+    def place(x: float, y: float, width: float, height: float) -> dict:
+        return {"x": x / board_width * 100, "y": y / board_height * 100, "width": width / 16, "height": height / 16}
+
+    def text(content: str) -> dict:
+        return {"library": "H5P.AdvancedText 1.1", "params": {"text": f"<p>{content}</p>"}}
+
+    elements = [{
+        # H5P suma l'ansa, el farciment i la vora a la mida declarada.
+        "type": text(matching_item_markup(item)), **place(*cards[index], card_width - 28, card_height - 14),
+        "dropZones": [str(zone) for zone in range(len(categories))], "backgroundOpacity": 100, "multiple": False,
+    } for index, item in enumerate(items)]
+    if ordering:
+        elements += [{
+            "type": text(safe_text(name)), **place(262, y, 92, 28), "dropZones": [], "backgroundOpacity": 0,
+        } for name, (_, y, _, _) in zip(names, zones)]
+    # DragQuestion compara els identificadors com a text en el feedback i xAPI.
+    drop_zones = [{
+        "label": safe_text(name, 120), "showLabel": not ordering, **place(*zones[index]),
+        "correctElements": [str(number) for number, item in enumerate(items) if int(item["category"]) == index],
+        "single": ordering and max(expected) == 1, "autoAlign": True, "backgroundOpacity": 100,
+        "tipsAndFeedback": {"tip": "", "feedbackOnCorrect": t["correct"], "feedbackOnIncorrect": t["incorrect"]},
+    } for index, name in enumerate(names)]
+    return {
+        "scoreShow": t["check"], "submit": t["submit"], "tryAgain": t["retryShort"],
+        "question": {
+            "settings": {"questionTitle": safe_text(activity["question"]), "size": {"width": board_width, "height": board_height}},
+            "task": {"elements": elements, "dropZones": drop_zones},
+        },
+        "behaviour": {"enableRetry": True, "enableCheckButton": True, "singlePoint": False, "applyPenalties": True, "enableScoreExplanation": True, "dropZoneHighlighting": "dragging", "enableFullScreen": False, "showTitle": True, "dragHandleVisibility": "always"},
+        "overallFeedback": [{"from": 0, "to": 99, "feedback": t["tryHarder"]}, {"from": 100, "to": 100, "feedback": t["allCorrect"]}],
+        **drag_question_text(t),
+    }
+
+
 def activity_content(activity: dict) -> dict:
     t = activity_text(activity)
     if activity.get("type") == "compound":
@@ -745,24 +824,8 @@ def activity_content(activity: dict) -> dict:
             "inputHasTipLabel": t["tipAvailable"], "a11yCheckingModeHeader": t["checkingMode"],
             **confirm_dialogs(t),
         }
-    # DragQuestion compara els identificadors com a text en el feedback i xAPI.
     if activity.get("type") in {"classify", "ordering"}:
-        elements = []
-        drop_zones = []
-        for index, item in enumerate(activity["items"]):
-            elements.append({"type": {"library": "H5P.AdvancedText 1.1", "params": {"text": f"<p>{matching_item_markup(item)}</p>"}}, "x": 5 + (index % 3) * 30, "y": 6 + (index // 3) * 12, "height": 8 if item.get("image") else 5, "width": 24, "dropZones": [str(item["category"])], "backgroundOpacity": 100, "multiple": False})
-        for index, category in enumerate(activity["categories"]):
-            top = 65 + (index % 2) * 17
-            left = 5 + (index // 2) * 48
-            label = f"{t['position']} {index + 1}" if activity.get("type") == "ordering" else safe_text(category["name"])
-            drop_zones.append({"label": label, "showLabel": True, "x": left, "y": top, "height": 13, "width": 42, "correctElements": [str(item_index) for item_index, item in enumerate(activity["items"]) if int(item["category"]) == index], "backgroundOpacity": 100, "tipsAndFeedback": {"tip": "", "feedbackOnCorrect": t["correct"], "feedbackOnIncorrect": t["incorrect"]}})
-        return {
-            "scoreShow": t["check"], "submit": t["submit"], "tryAgain": t["retryShort"],
-            "question": {"settings": {"questionTitle": safe_text(activity["question"]), "size": {"width": 620, "height": 310}}, "task": {"elements": elements, "dropZones": drop_zones}},
-            "behaviour": {"enableRetry": True, "enableCheckButton": True, "singlePoint": False, "applyPenalties": True, "enableScoreExplanation": True, "dropZoneHighlighting": "dragging", "enableFullScreen": False},
-            "overallFeedback": [{"from": 0, "to": 99, "feedback": t["tryHarder"]}, {"from": 100, "to": 100, "feedback": t["allCorrect"]}],
-            **drag_question_text(t),
-        }
+        return sorting_content(activity, t)
     if activity.get("type") == "matching":
         pairs = activity["pairs"]
         count = len(pairs)
