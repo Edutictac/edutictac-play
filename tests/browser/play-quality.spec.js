@@ -130,6 +130,12 @@ test('sopa de letras y crucigrama aceptan ç, à, ò y ï', async ({ page }) => 
   }
 });
 
+test('si una palabra del crucigrama no encaja, se dice cuál en lugar de salir en blanco', async ({ page, request }) => {
+  const words = ['planeta', 'muntanya', 'bosc', 'riu'].map((answer) => ({ answer, clue: `Pista de ${answer}` }));
+  const player = await openActivity(page, request, { type: 'crossword', words });
+  await expect(player.getByText(/No s'han pogut col·locar.*bosc/i)).toBeVisible();
+});
+
 test('un reto admite saltos finales, cuenta posiciones desde 1 y envía una sola nota', async ({ page }) => {
   const scores = [];
   await page.route('**/play/api/commons/score', async (route) => {

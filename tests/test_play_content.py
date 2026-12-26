@@ -191,3 +191,15 @@ def test_only_recent_previews_stay_in_memory(monkeypatch):
     for number in range(5):
         store.remember_preview({"id": f"preview-{number:08d}"})
     assert list(store.PREVIEWS) == [f"preview-{number:08d}" for number in (2, 3, 4)]
+
+
+def test_challenge_steps_inherit_the_valencian_variant():
+    step = {"type": "true-false", "title": "Pas", "question": "Enunciat", "correct": True}
+    activity = valid(type="compound", language="va", activities=[step, step])
+    assert [child.get("language_variant") for child in activity["activities"]] == ["va", "va"]
+
+
+def test_crossword_warns_about_words_that_do_not_fit():
+    words = [{"answer": value, "clue": "x"} for value in ("planeta", "muntanya", "bosc", "riu")]
+    texts = activity_content(valid(type="crossword", words=words))["l10n"]
+    assert "@words" in texts["problematicWords"] and texts["problematicWords"] == texts["probematicWords"]

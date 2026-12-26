@@ -823,6 +823,9 @@ def activity_content(activity: dict) -> dict:
             "confirmStartingOver": {"header": t["startOverHeader"], "body": t["startOverBody"], "cancelLabel": t["cancel"], "confirmLabel": t["startOver"]},
         }
     if activity.get("type") == "crossword":
+        # La semàntica d'H5P declara «probematicWords», però el reproductor llig
+        # «problematicWords». Sense les dos claus, si una paraula no encaixa,
+        # l'activitat ix en blanc en lloc de dir quina és.
         return {
             "taskDescription": safe_text(activity["question"]),
             "words": [{"answer": safe_text(word["answer"]), "clue": safe_text(word["clue"])} for word in activity["words"]],
@@ -830,7 +833,7 @@ def activity_content(activity: dict) -> dict:
             "overallFeedback": [{"from": 0, "to": 99, "feedback": t["tryHarder"]}, {"from": 100, "to": 100, "feedback": t["allCorrect"]}],
             "theme": {"backgroundColor": "#176b5c"},
             "behaviour": {"poolSize": 0, "enableInstantFeedback": False, "scoreWords": True, "applyPenalties": False, "enableRetry": True, "enableSolutionsButton": True, "keepCorrectAnswers": False, "addExtraMarkerForEmptyCells": True},
-            "l10n": {"across": t["across"], "down": t["down"], "checkAnswer": t["check"], "submitAnswer": t["submit"], "tryAgain": t["retryShort"], "showSolution": t["showSolution"], "couldNotGenerateCrossword": t["crosswordFailed"], "couldNotGenerateCrosswordTooFewWords": t["crosswordTooFew"], "probematicWords": t["crosswordProblems"], "extraClue": t["extraClue"], "closeWindow": t["memClose"]},
+            "l10n": {"across": t["across"], "down": t["down"], "checkAnswer": t["check"], "submitAnswer": t["submit"], "tryAgain": t["retryShort"], "showSolution": t["showSolution"], "couldNotGenerateCrossword": t["crosswordFailed"], "couldNotGenerateCrosswordTooFewWords": t["crosswordTooFew"], "probematicWords": t["crosswordProblems"], "problematicWords": t["crosswordProblems"], "extraClue": t["extraClue"], "closeWindow": t["memClose"]},
             "a11y": {"crosswordGrid": t["crosswordGrid"], "column": t["column"], "row": t["row"], "across": t["acrossWord"], "down": t["downWord"], "empty": t["empty"], "resultFor": t["resultFor"], "correct": t["right"], "wrong": t["wrong"], "point": t["point"], "solutionFor": t["solutionFor"], "extraClueFor": t["extraClueFor"], "letterSevenOfNine": t["letterOf"], "lettersWord": t["lettersWord"], "check": t["a11yCheck"], "submitAndcheck": t["a11yCheck"], "showSolution": t["a11yShowSolution"], "retry": t["a11yRetry"], "yourResult": t["scoreBar"]},
         }
     if activity.get("type") == "fill-blanks":
