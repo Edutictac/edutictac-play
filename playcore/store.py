@@ -17,6 +17,8 @@ from .config import ACTIVITIES_DIR
 ID_RE = re.compile(r"^[A-Za-z0-9]{8}$")
 PREVIEW_RE = re.compile(r"^preview-[A-Za-z0-9]{8}$")
 PREVIEWS: dict[str, dict] = {}
+# Les previsualitzacions viuen en memòria: només es conserven les més recents.
+MAX_PREVIEWS = 200
 
 ACTIVITY_ID_PATTERN = r"(?:[A-Za-z0-9]{8}|preview-[A-Za-z0-9]{8})"
 
@@ -25,6 +27,12 @@ def new_id() -> str:
         value = secrets.token_hex(4)
         if not (ACTIVITIES_DIR / value / "activity.json").exists():
             return value
+
+
+def remember_preview(activity: dict) -> None:
+    PREVIEWS[activity["id"]] = activity
+    for old in list(PREVIEWS)[:-MAX_PREVIEWS]:
+        PREVIEWS.pop(old, None)
 
 
 def save_activity(activity: dict) -> None:

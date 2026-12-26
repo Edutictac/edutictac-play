@@ -45,11 +45,10 @@ from playcore.config import (
     RECURSOS_INGEST_TOKEN,
     URL_PREFIX,
 )
-from playcore.h5p import content_type_for, package_files
+from playcore.h5p import content_files, content_type_for, package_files
 from playcore.store import (
     ACTIVITY_ID_PATTERN,
     ID_RE,
-    PREVIEWS,
     activity_summary,
     creator_key_hash,
     delete_activity,
@@ -58,6 +57,7 @@ from playcore.store import (
     public_activity,
     purge_loop,
     read_activity,
+    remember_preview,
     save_activity,
 )
 from playcore.validation import VISIBILITIES, validate_activity
@@ -324,15 +324,18 @@ class Handler(BaseHTTPRequestHandler):
             if not activity or not self.can_access_activity(activity):
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
-            files = package_files(activity)
-            body = files.get(match.group(2))
+            name = match.group(2)
+            body = content_files(activity).get(name)
+            if body is None:
+                body = package_files(activity).get(name)
             if body is None:
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
             self.send_response(HTTPStatus.OK)
-            self.send_header("Content-Type", content_type_for(Path(match.group(2))))
+            self.send_header("Content-Type", content_type_for(Path(name)))
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "private, max-age=86400")
+            # Els JSON els genera Play: una versió nova ha d'arribar de seguida.
+            self.send_header("Cache-Control", "no-cache" if name.endswith(".json") else "private, max-age=86400")
             self.end_headers()
             self.wfile.write(body)
             return
@@ -437,8 +440,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length > MAX_BODY:
-                raise ValueError("El contenido es demasiado grande.")
-            payload = json.loads(self.rfile.read(length))
+                self.discard_body(length)
+                self.send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"errors": ["La actividad ocupa demasiado: usa menos imágenes o sonidos."]})
+                return
+            payload = json.loads(self.rfile.read(max(0, length)))
         except (ValueError, json.JSONDecodeError):
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Datos no válidos."})
             return
@@ -451,7 +456,7 @@ class Handler(BaseHTTPRequestHandler):
             if identity:
                 activity['visibility'] = 'private'
                 activity['owner_id'] = identity
-            PREVIEWS[activity["id"]] = activity
+            remember_preview(activity)
             self.send_json(HTTPStatus.CREATED, activity)
             return
         activity["id"] = new_id()
@@ -485,6 +490,17 @@ class Handler(BaseHTTPRequestHandler):
         activity["createdAt"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
         save_activity(activity)
         self.send_json(HTTPStatus.CREATED, public_activity(activity, creator_hash))
+
+    def discard_body(self, length: int) -> None:
+        """Read a rejected body so that the browser receives the answer."""
+
+        self.close_connection = True
+        remaining = min(length, 4 * MAX_BODY)
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 64 * 1024))
+            if not chunk:
+                return
+            remaining -= len(chunk)
 
     def update_catalog(self) -> None:
         if not self.admin_authorized():
@@ -609,7 +625,7 @@ class Handler(BaseHTTPRequestHandler):
         except HTTPError as error:
             response_body = error.read()
             status = error.code
-        except URLError:
+        except OSError:  # URLError i també els temps d'espera en llegir.
             self.send_json(HTTPStatus.BAD_GATEWAY, {"error": "No se ha podido contactar con Commons."})
             return
         try:
@@ -651,7 +667,7 @@ class Handler(BaseHTTPRequestHandler):
         except HTTPError as error:
             response_body = error.read()
             status = error.code
-        except URLError:
+        except OSError:  # URLError i també els temps d'espera en llegir.
             self.send_json(HTTPStatus.BAD_GATEWAY, {"error": "No se ha podido contactar con Commons."})
             return
         try:
@@ -737,7 +753,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def serve_static(self, path: str) -> None:
         activity_match = re.fullmatch(rf"/({ACTIVITY_ID_PATTERN})", path)
-        if activity_match and read_activity(activity_match.group(1)):
+        # També amb activitats caducades: la interfície ho explica en l'idioma triat.
+        if activity_match:
             path = "/index.html"
         if path == "/":
             path = "/index.html"
