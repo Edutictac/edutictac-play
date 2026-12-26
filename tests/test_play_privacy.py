@@ -1,0 +1,56 @@
+"""Què ix de Play cap a altres persones, cap als registres i cap a la memòria."""
+
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+from test_play_reviews import activity, play  # noqa: F401
+from test_play_robustness import ROOT, free_port
+
+sys.path.insert(0, str(ROOT))
+
+from playcore import store  # noqa: E402
+
+QUIZ = {"type": "true-false", "title": "Prova", "question": "Enunciat", "correct": True}
+ITEM = "img-" + "a" * 64
+
+
+@pytest.fixture
+def server(tmp_path):
+    processes = []
+
+    def start(**env):
+        port = free_port()
+        log = (tmp_path / "play.log").open("w")
+        process = subprocess.Popen(
+            [sys.executable, "server.py"], cwd=ROOT, stdout=log, stderr=log,
+            env={**os.environ, "HOST": "127.0.0.1", "PORT": str(port), "PLAY_DATA_DIR": str(tmp_path / "data"), **env},
+        )
+        processes.append(process)
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health").read()
+                return f"http://127.0.0.1:{port}"
+            except OSError:
+                time.sleep(0.05)
+        raise RuntimeError("Play no ha arrancat")
+
+    yield start
+    for process in processes:
+        process.terminate()
+        process.wait(timeout=5)
+
+
+def post(base, path, payload):
+    request = urllib.request.Request(base + path, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request) as response:
+        return json.loads(response.read())

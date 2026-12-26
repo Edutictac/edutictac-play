@@ -128,7 +128,8 @@ def is_owned(activity: dict, creator_hash: str) -> bool:
 
 
 def public_activity(activity: dict, creator_hash: str = "") -> dict:
-    result = {key: value for key, value in activity.items() if key not in {"owner_key_hash", "review", "owner_group_id"}}
+    # Les activitats públiques les pot llegir qualsevol: res que identifique el compte.
+    result = {key: value for key, value in activity.items() if key not in {"owner_id", "owner_key_hash", "review", "owner_group_id"}}
     result["owned"] = is_owned(activity, creator_hash)
     return result
 

@@ -569,7 +569,7 @@ def test_private_activities_are_scoped_to_trusted_identity():
         create = urllib.request.Request("http://127.0.0.1:18115/api/activities", data=payload, headers={"Content-Type": "application/json", "X-Play-Identity": "student-1"}, method="POST")
         activity = json.loads(urllib.request.urlopen(create).read())
         assert activity["visibility"] == "private"
-        assert activity["owner_id"] == "student-1"
+        assert "owner_id" not in activity
         anonymous = json.loads(urllib.request.urlopen("http://127.0.0.1:18115/api/activities").read())
         assert anonymous["total"] == 0
         owner = urllib.request.Request("http://127.0.0.1:18115/api/activities", headers={"X-Play-Identity": "student-1"})
