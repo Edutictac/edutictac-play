@@ -20,7 +20,12 @@ def play():
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    time.sleep(0.3)
+    for _ in range(200):
+        try:
+            urllib.request.urlopen("http://127.0.0.1:18133/api/health").read()
+            break
+        except OSError:
+            time.sleep(0.05)
     try:
         yield "http://127.0.0.1:18133"
     finally:

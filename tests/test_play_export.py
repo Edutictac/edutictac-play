@@ -14,6 +14,20 @@ from pathlib import Path
 import pytest
 
 
+def wait_until_ready(port: int) -> None:
+    """Espera que el servidor conteste; una pausa fixa falla amb la màquina carregada."""
+
+    for _ in range(200):
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health").read()
+            return
+        except urllib.error.HTTPError:
+            return
+        except OSError:
+            time.sleep(0.05)
+    raise RuntimeError(f"Play no contesta en el port {port}")
+
+
 class CommonsScoreHandler(BaseHTTPRequestHandler):
     received = None
 
@@ -44,7 +58,7 @@ def test_multiple_choice_h5p_export():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18099)
         payload = json.dumps(
             {
                 "title": "Animales",
@@ -86,7 +100,7 @@ def test_compound_question_set_h5p_export():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18110)
         payload = json.dumps({
             "type": "compound",
             "title": "Reto de ciencias",
@@ -128,7 +142,7 @@ def test_activity_keeps_catalogue_metadata():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18105)
         payload = json.dumps({
             "title": "Animales",
             "question": "¿Cuál vuela?",
@@ -163,7 +177,7 @@ def test_true_false_h5p_export():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18100)
         payload = json.dumps({"type": "true-false", "title": "Ciencia", "question": "El agua se congela a 0 °C.", "correct": True}).encode()
         request = urllib.request.Request("http://127.0.0.1:18100/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -188,7 +202,7 @@ def test_memory_h5p_export():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18101)
         payload = json.dumps({"type": "memory", "title": "Animales", "question": "Encuentra las parejas", "cards": [{"text": "Gato"}, {"text": "Perro"}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18101/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -213,7 +227,7 @@ def test_matching_h5p_export():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18102)
         payload = json.dumps({"type": "matching", "title": "Capitales", "question": "Relaciona cada país con su capital", "pairs": [{"left": "España", "right": "Madrid"}, {"left": "Italia", "right": "Roma"}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18102/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -239,7 +253,7 @@ def test_classify_h5p_export():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18106)
         payload = json.dumps({"type": "classify", "title": "Animales", "question": "Clasifica los elementos", "categories": [{"name": "Vivos"}, {"name": "No vivos"}], "items": [{"text": "Roble", "category": 0}, {"text": "Piedra", "category": 1}, {"text": "Gato", "category": 0}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18106/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -259,7 +273,7 @@ def test_ordering_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18107", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18107)
         payload = json.dumps({"type": "ordering", "title": "Ciclo", "question": "Ordena el proceso", "categories": [{"name": "1"}, {"name": "2"}, {"name": "3"}], "items": [{"text": "Nace", "category": 0}, {"text": "Crece", "category": 1}, {"text": "Se reproduce", "category": 2}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18107/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -277,7 +291,7 @@ def test_fill_blanks_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18108", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18108)
         payload = json.dumps({"type": "fill-blanks", "title": "Ciencia", "question": "Completa la frase", "text": "El agua hierve a *100* grados."}).encode()
         request = urllib.request.Request("http://127.0.0.1:18108/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -296,7 +310,7 @@ def test_find_words_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18109", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18109)
         payload = json.dumps({"type": "find-words", "title": "Naturaleza", "question": "Encuentra las palabras", "words": ["agua", "tierra", "planta", "animal"]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18109/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -316,7 +330,7 @@ def test_drag_text_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18111", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18111)
         payload = json.dumps({"type": "drag-text", "title": "Planetas", "question": "Completa la frase", "text": "La Tierra gira alrededor del *Sol*."}).encode()
         request = urllib.request.Request("http://127.0.0.1:18111/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -335,7 +349,7 @@ def test_mark_words_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18112", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18112)
         payload = json.dumps({"type": "mark-words", "title": "Gramática", "question": "Señala los adjetivos", "text": "El *rápido* guepardo cruzó la *seca* llanura."}).encode()
         request = urllib.request.Request("http://127.0.0.1:18112/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -354,7 +368,7 @@ def test_dialog_cards_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18113", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18113)
         payload = json.dumps({"type": "dialog-cards", "title": "Repaso", "question": "Estudia estos conceptos", "cards": [{"front": "Capital de Francia", "back": "París"}, {"front": "Planeta rojo", "back": "Marte"}, {"front": "2 + 2", "back": "4"}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18113/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -373,7 +387,7 @@ def test_crossword_h5p_export():
     data_dir = Path(tempfile.mkdtemp(prefix="edutictac-play-test-"))
     process = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parents[1], env={**os.environ, "PORT": "18114", "PLAY_DATA_DIR": str(data_dir)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(0.25)
+        wait_until_ready(18114)
         payload = json.dumps({"type": "crossword", "title": "Naturaleza", "question": "Resuelve el crucigrama", "words": [{"answer": "planeta", "clue": "Cuerpo que gira alrededor de una estrella"}, {"answer": "oceano", "clue": "Gran extensión de agua salada"}, {"answer": "montana", "clue": "Elevación natural del terreno"}, {"answer": "bosque", "clue": "Lugar poblado de árboles"}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18114/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -398,7 +412,7 @@ def test_memory_card_image_is_served_for_player():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18104)
         payload = json.dumps({"type": "memory", "title": "Animales", "question": "Encuentra las parejas", "cards": [{"text": "Gato"}, {"text": "Perro"}]}).encode()
         request = urllib.request.Request("http://127.0.0.1:18104/api/activities", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         activity = json.loads(urllib.request.urlopen(request).read())
@@ -421,7 +435,7 @@ def test_memory_card_uploaded_image_is_served_with_correct_content_type():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18116)
         webp_data_url = (
             "data:image/webp;base64,"
             "UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoCAAIAAUAmJaACdLoB+AADsAD"
@@ -464,7 +478,7 @@ def test_commons_score_proxy_forwards_identity_cookie():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18103)
         payload = json.dumps({
             "activity_id": "Ab12Cd34",
             "assignment_id": "assignment-1",
@@ -519,7 +533,7 @@ def test_list_activities_is_paginated():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18105)
         for index in range(3):
             _create_activity(18105, f"Actividad {index}")
         page = json.loads(urllib.request.urlopen("http://127.0.0.1:18105/api/activities?limit=2").read())
@@ -547,7 +561,7 @@ def test_private_activities_are_scoped_to_trusted_identity():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18115)
         payload = json.dumps({
             "type": "multiple-choice", "title": "Privada", "question": "¿Pregunta?",
             "answers": [{"text": "Sí", "correct": True}, {"text": "No", "correct": False}],
@@ -577,7 +591,7 @@ def test_delete_activity_requires_admin_token():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18106)
         activity = _create_activity(18106, "Para borrar")
         url = f"http://127.0.0.1:18106/api/activities/{activity['id']}"
         with pytest.raises(urllib.error.HTTPError) as forbidden:
@@ -604,7 +618,7 @@ def test_creator_can_delete_own_activity_without_admin_token():
     )
     key = "creator-key-0123456789abcdef"
     try:
-        time.sleep(0.25)
+        wait_until_ready(18117)
         payload = json.dumps({
             "type": "multiple-choice", "title": "Mía", "question": "¿Pregunta?",
             "answers": [{"text": "Sí", "correct": True}, {"text": "No", "correct": False}],
@@ -647,7 +661,7 @@ def test_catalog_can_be_updated_by_admin():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18116)
         payload = json.dumps({"subjects": ["ciencias"], "educational_stages": ["primaria"], "levels": ["basico"], "tags": ["repaso"]}).encode()
         forbidden = urllib.request.Request("http://127.0.0.1:18116/api/catalog", data=payload, headers={"Content-Type": "application/json"}, method="POST")
         with pytest.raises(urllib.error.HTTPError) as error:
@@ -676,7 +690,7 @@ def test_expired_anonymous_activities_are_purged_from_disk():
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18112)
         activity = _create_activity(18112, "Caduca de seguida")
         assert activity["expiresAt"]
         folder = data_dir / "activities" / activity["id"]
@@ -706,7 +720,7 @@ def test_config_exposes_demo_mode(commons_url, demo, commons_base):
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18113)
         config = json.loads(urllib.request.urlopen("http://127.0.0.1:18113/api/config").read())
         assert config == {"demo": demo, "commonsUrl": commons_url or None, "integrated": False,
                           "commonsBase": commons_base or None, "rebost": False, "banks": False}
@@ -729,7 +743,7 @@ def test_config_points_the_account_chip_to_the_local_portal(host, expected):
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18114)
         request = urllib.request.Request("http://127.0.0.1:18114/api/config", headers={"Host": host})
         assert json.loads(urllib.request.urlopen(request).read())["commonsBase"] == expected
     finally:
@@ -751,7 +765,7 @@ def test_csp_lets_only_commons_serve_the_account_chip(commons_base, host, expect
         stderr=subprocess.DEVNULL,
     )
     try:
-        time.sleep(0.25)
+        wait_until_ready(18115)
         request = urllib.request.Request("http://127.0.0.1:18115/api/health", headers={"Host": host})
         csp = urllib.request.urlopen(request).headers["Content-Security-Policy"]
         for directive in ("script-src", "style-src", "connect-src"):
