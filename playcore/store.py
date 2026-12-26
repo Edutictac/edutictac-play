@@ -10,6 +10,7 @@ import shutil
 import time
 import os
 import tempfile
+import threading
 from datetime import datetime, timezone
 
 from .config import ACTIVITIES_DIR
@@ -17,8 +18,11 @@ from .config import ACTIVITIES_DIR
 ID_RE = re.compile(r"^[A-Za-z0-9]{8}$")
 PREVIEW_RE = re.compile(r"^preview-[A-Za-z0-9]{8}$")
 PREVIEWS: dict[str, dict] = {}
+PREVIEW_SIZES: dict[str, int] = {}
 # Les previsualitzacions viuen en memòria: només es conserven les més recents.
 MAX_PREVIEWS = 200
+MAX_PREVIEW_BYTES = 128 * 1024 * 1024
+PREVIEW_LOCK = threading.Lock()
 
 ACTIVITY_ID_PATTERN = r"(?:[A-Za-z0-9]{8}|preview-[A-Za-z0-9]{8})"
 
@@ -30,9 +34,15 @@ def new_id() -> str:
 
 
 def remember_preview(activity: dict) -> None:
-    PREVIEWS[activity["id"]] = activity
-    for old in list(PREVIEWS)[:-MAX_PREVIEWS]:
-        PREVIEWS.pop(old, None)
+    size = len(json.dumps(activity))
+    with PREVIEW_LOCK:
+        PREVIEW_SIZES[activity["id"]] = size
+        PREVIEWS[activity["id"]] = activity
+        # La més nova es conserva sempre, encara que ocupe més que el límit.
+        while len(PREVIEWS) > 1 and (len(PREVIEWS) > MAX_PREVIEWS or sum(PREVIEW_SIZES.values()) > MAX_PREVIEW_BYTES):
+            old = next(iter(PREVIEWS))
+            PREVIEWS.pop(old)
+            PREVIEW_SIZES.pop(old, None)
 
 
 def save_activity(activity: dict) -> None:

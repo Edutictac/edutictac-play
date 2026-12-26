@@ -94,3 +94,12 @@ def test_media_from_other_services_is_not_a_page_of_this_site(server):
     finally:
         upstream.shutdown()
         upstream.server_close()
+
+
+def test_log_keeps_the_route_but_not_the_query(server, tmp_path):
+    base = server()
+    urllib.request.urlopen(base + "/?launch_token=clau-inventada&q=text-privat").read()
+    urllib.request.urlopen(base + "/api/activities?q=text-privat").read()
+    log = (tmp_path / "play.log").read_text()
+    assert "/api/activities" in log
+    assert "clau-inventada" not in log and "text-privat" not in log
