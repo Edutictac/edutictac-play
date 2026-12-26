@@ -12,6 +12,7 @@ per a una demo anònima.
 | `URL_PREFIX` | Ruta pública, buida o `/play` |
 | `PLAY_DATA_DIR` | Directori de dades persistents |
 | `PLAY_ANONYMOUS_TTL_SECONDS` | Caducitat anònima, 86400 segons per defecte |
+| `PLAY_ANONYMOUS_MAX_BYTES` | Espai total a partir del qual es rebutgen activitats anònimes noves; 0, sense límit, per defecte |
 | `PLAY_PURGE_INTERVAL_SECONDS` | Interval de neteja, 3600 segons; 0 el desactiva |
 | `EDUTICTAC_PLAY_ADMIN_TOKEN` | Borrat administratiu opcional; useu un secret propi |
 | `PLAY_DEMO_COMMONS_URL` | Enllaç de la demo cap a Commons |

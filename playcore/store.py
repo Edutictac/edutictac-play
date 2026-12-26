@@ -60,6 +60,10 @@ def save_activity(activity: dict) -> None:
             os.unlink(temporary)
 
 
+def stored_bytes() -> int:
+    return sum(file.stat().st_size for file in ACTIVITIES_DIR.glob("*/activity.json"))
+
+
 def read_activity(activity_id: str) -> dict | None:
     if PREVIEW_RE.fullmatch(activity_id):
         return PREVIEWS.get(activity_id)

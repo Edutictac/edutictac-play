@@ -103,3 +103,15 @@ def test_log_keeps_the_route_but_not_the_query(server, tmp_path):
     log = (tmp_path / "play.log").read_text()
     assert "/api/activities" in log
     assert "clau-inventada" not in log and "text-privat" not in log
+
+
+def test_previews_do_not_fill_the_memory(monkeypatch):
+    monkeypatch.setattr(store, "PREVIEWS", {})
+    monkeypatch.setattr(store, "PREVIEW_SIZES", {}, raising=False)
+    monkeypatch.setattr(store, "MAX_PREVIEW_BYTES", 1000, raising=False)
+    for index in range(20):
+        store.remember_preview({"id": f"preview-{index:08d}", "text": "x" * 200})
+    assert 1 <= len(store.PREVIEWS) <= 5
+    assert "preview-00000019" in store.PREVIEWS
+    store.remember_preview({"id": "preview-enormous", "text": "x" * 5000})
+    assert list(store.PREVIEWS) == ["preview-enormous"]

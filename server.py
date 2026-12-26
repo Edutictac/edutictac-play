@@ -25,6 +25,7 @@ from playcore.catalog import read_catalog, read_catalog_labels, save_catalog
 from playcore.config import (
     ACTIVITIES_DIR,
     ANONYMOUS_ACTIVITY_TTL_SECONDS,
+    ANONYMOUS_MAX_BYTES,
     COMMONS_API_URL,
     COMMONS_APP_ID,
     COMMONS_APP_TOKEN,
@@ -59,6 +60,7 @@ from playcore.store import (
     read_activity,
     remember_preview,
     save_activity,
+    stored_bytes,
 )
 from playcore.validation import VISIBILITIES, validate_activity
 
@@ -483,6 +485,9 @@ class Handler(BaseHTTPRequestHandler):
         requested_visibility = str(payload.get('visibility', PLAY_DEFAULT_VISIBILITY)).strip().lower()
         if requested_visibility not in VISIBILITIES:
             self.send_json(HTTPStatus.UNPROCESSABLE_ENTITY, {"errors": ["Visibilidad no válida."]})
+            return
+        if not identity and ANONYMOUS_MAX_BYTES and stored_bytes() + length > ANONYMOUS_MAX_BYTES:
+            self.send_json(HTTPStatus.INSUFFICIENT_STORAGE, {"errors": ["No queda espacio para guardar actividades sin cuenta. Descarga el archivo .h5p o inténtalo más tarde."]})
             return
         activity['visibility'] = 'private' if student else requested_visibility if identity else 'public'
         if student:

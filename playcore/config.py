@@ -26,6 +26,8 @@ PLAY_TEACHER_LOGIN_URL = os.environ.get("PLAY_TEACHER_LOGIN_URL", "").strip()
 # es deduïx del mateix host amb el port del portal (8082).
 PLAY_COMMONS_URL = os.environ.get("PLAY_COMMONS_URL", "").strip().rstrip("/")
 ANONYMOUS_ACTIVITY_TTL_SECONDS = int(os.environ.get("PLAY_ANONYMOUS_TTL_SECONDS", str(24 * 60 * 60)))
+# Espai màxim de totes les activitats desades abans de rebutjar-ne d'anònimes; 0, sense límit.
+ANONYMOUS_MAX_BYTES = int(os.environ.get("PLAY_ANONYMOUS_MAX_BYTES", "0"))
 # Cada quant s'esborren del disc les activitats caducades; 0 ho desactiva.
 PURGE_INTERVAL_SECONDS = int(os.environ.get("PLAY_PURGE_INTERVAL_SECONDS", "3600"))
 # Si es definix, Play es mostra com a demo pública amb un enllaç a Commons.
