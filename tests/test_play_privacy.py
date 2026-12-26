@@ -69,3 +69,28 @@ def test_public_activity_never_says_which_account_made_it(play):  # noqa: F811
                 status, data = request(path, user=user)
                 assert status == 200
                 assert "owner_id" not in json.dumps(data) and owner not in json.dumps(data)
+
+
+def test_media_from_other_services_is_not_a_page_of_this_site(server):
+    class Upstream(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            body = b'<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>'
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    upstream = ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
+    threading.Thread(target=upstream.serve_forever, daemon=True).start()
+    try:
+        base = server(PLAY_REBOST_API_URL=f"http://127.0.0.1:{upstream.server_port}")
+        with urllib.request.urlopen(f"{base}/api/rebost/items/{ITEM}/content") as response:
+            policies = response.headers.get_all("Content-Security-Policy")
+        assert "sandbox" in policies
+    finally:
+        upstream.shutdown()
+        upstream.server_close()

@@ -68,6 +68,13 @@ LAUNCH_CONTEXTS: dict[str, dict] = {}
 class Handler(BaseHTTPRequestHandler):
     server_version = "EduTicTacPlay/0.1"
 
+    def log_request(self, code: object = "-", size: object = "-") -> None:
+        """Log the route without its query: it can hold launch tokens and searches."""
+
+        if isinstance(code, HTTPStatus):
+            code = code.value
+        self.log_message('"%s" %s', self.requestline.split("?", 1)[0], code)
+
     def identity_id(self) -> str:
         """Return the identity supplied by a configured trusted auth adapter."""
 
