@@ -643,6 +643,8 @@ test('reintenta el resultado pendiente al recuperar conexión', async ({ page })
   await page.locator('.answer-row:nth-child(2) .answer-text').fill('Gato');
   await page.getByRole('button', { name: 'Previsualizar' }).click();
   await page.locator('#savePreview').click();
+  // El reproductor de la vista prèvia desapareix en guardar: cal esperar el definitiu.
+  await expect(page).toHaveURL(/\/play\/[A-Za-z0-9]{8}\?/);
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const player = page.frames().find((frame) => frame !== page.mainFrame());
   await player.getByText('Águila').click({ force: true });
