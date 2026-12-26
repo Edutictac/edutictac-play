@@ -189,6 +189,9 @@ test('clasificar no deja añadir más de cuatro categorías', async ({ page }) =
   await page.locator('#addCategory').click();
   await expect(page.locator('.category-name')).toHaveCount(4);
   await expect(page.locator('#addCategory')).toBeDisabled();
+  // La categoria triada s'ha de poder llegir també en el mòbil.
+  const width = await page.locator('.classify-category').first().evaluate((select) => select.getBoundingClientRect().width);
+  expect(width).toBeGreaterThanOrEqual(120);
 });
 
 test('teclado: el foco llega a la pantalla nueva y a la subida de archivos', async ({ page }) => {

@@ -123,3 +123,12 @@ h1:focus{outline:none}
 .rebost-error{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}
 /* Espai reservat: els botons de davall no es mouen quan apareix l'activitat. */
 .player-area{min-height:300px}
+/* El camp de text ocupa tota la seua columna i la categoria es llig també en mòbil. */
+.memory-row>div>input,.classify-row>div>input{width:100%}
+.memory-row{grid-template-columns:1fr auto}
+.classify-row{grid-template-columns:minmax(0,1fr) minmax(130px,auto) auto;align-items:start}
+@media (max-width:560px){
+  .classify-row{grid-template-columns:minmax(0,1fr) auto}
+  .classify-row>.classify-category{grid-column:1;grid-row:2;width:100%}
+  .classify-row>.remove{grid-column:2;grid-row:1}
+}
