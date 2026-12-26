@@ -1,4 +1,4 @@
-import {ref,reactive,computed,onMounted,onBeforeUnmount,nextTick} from 'vue';
+import {ref,reactive,computed,watch,onMounted,onBeforeUnmount,nextTick} from 'vue';
 import {TYPES,CHILD_TYPES,TYPE_LABELS,newActivity,hydrate,serialize,validate,clone} from './model.js';
 import {commonsBridge} from './commons.js';
 import '../public/language-preference.js';
@@ -28,7 +28,7 @@ export function usePlay(){
  function post(path,payload,headers={}){return api(path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(payload)});}
  async function changeLanguage(value){
   if(!['es','ca','va','en'].includes(value))return;
-  const seq=++languageSeq;try{const r=await fetch(base+'/i18n/'+(value==='va'?'ca':value)+'.json');if(!r.ok)throw Error();let data=await r.json();if(value==='va'){const variant=await fetch(base+'/i18n/va.json');if(!variant.ok)throw Error();data={...data,...await variant.json()};}if(seq!==languageSeq||!active)return;dictionary.value=data;language.value=value;document.documentElement.lang=value==='va'?'ca':value;window.commonsLanguage.remember(value);}catch{formError.value='languageError';}
+  const seq=++languageSeq;try{const r=await fetch(base+'/i18n/'+(value==='va'?'ca':value)+'.json');if(!r.ok)throw Error();let data=await r.json();if(value==='va'){const variant=await fetch(base+'/i18n/va.json');if(!variant.ok)throw Error();data={...data,...await variant.json()};}if(seq!==languageSeq||!active)return;dictionary.value=data;language.value=value;document.documentElement.lang=value==='va'?'ca':value;window.commonsLanguage.remember(value);}catch{formError.value=t('languageError');}
  }
  // El xip de Commons tria l'idioma de Play (igual que el tema). Mentre Play treballa
  // no es canvia, com passava amb el selector propi.
@@ -45,7 +45,7 @@ export function usePlay(){
  }
  // Si el xip veu que s'ha entrat o eixit en una altra pestanya, es revisen els permisos.
  function sessionChanged(){if(active&&ready.value)void loadPublication();}
- function choose(type){if(!TYPES.includes(type)||savingDisabled.value)return;drafts[form.value.type]=form.value;if(!drafts[type])drafts[type]={...newActivity(type),title:form.value.title,question:form.value.question};form.value=drafts[type];view.value='editor';formError.value='';++epoch;}
+ function choose(type){if(!TYPES.includes(type)||savingDisabled.value)return;drafts[form.value.type]=form.value;if(!drafts[type])drafts[type]={...newActivity(type,language.value),title:form.value.title,question:form.value.question};form.value=drafts[type];view.value='editor';formError.value='';++epoch;}
  function go(where){if(busy.value)return;if(where==='editor'&&saved.value&&!saved.value.id.startsWith('preview-')&&!saved.value.owned)return;++epoch;view.value=where;message.value='';formError.value='';bankDialog.value?.close();++bankSeq;if(where==='home')void loadLatest();}
  async function loadLatest(){try{const data=await api('/activities?'+new URLSearchParams({limit:'3'}));if(active)latest.value=data.items||[];}catch{latest.value=[];}}
  async function openActivity(id,push=true){
@@ -57,7 +57,7 @@ export function usePlay(){
    form.value=hydrate(data);drafts[form.value.type]=form.value;
    view.value='previewPanel';message.value='saved';messageError.value=false;formError.value='';
    if(push)history.pushState({play:id},'',base+'/'+id+bridge.query());
-  }catch{if(current===epoch)formError.value=t('libraryError');}
+  }catch(error){if(current===epoch)formError.value=t(error.status===404?'activityMissing':'activityError');}
   finally{if(current===epoch)busy.value=false;}
  }
  function popstate(){
@@ -75,7 +75,7 @@ export function usePlay(){
    saved.value=data;if(!preview)await loadPublication();if(current!==epoch||!active)return;view.value='previewPanel';message.value=preview?'':'saved';messageError.value=false;
    if(!preview)localStorage.removeItem(DRAFT);
    history.replaceState({},'',preview?base+'/'+bridge.query():base+'/'+data.id+bridge.query());
-  }catch(error){if(current===epoch&&active){const text=error.details?.join(' ');formError.value=error.status===401?t('loginToSave'):text||t(preview?'previewError':'saveError');message.value='saveError';messageError.value=true;}}
+  }catch(error){if(current===epoch&&active){const text=error.details?.join(' ');formError.value=error.status===401?t('loginToSave'):error.status===413?t('errors.tooLarge'):text||t(preview?'previewError':'saveError');message.value='saveError';messageError.value=true;}}
   finally{if(current===epoch)busy.value=false;}
  }
  async function loadLibrary(){
@@ -147,7 +147,7 @@ export function usePlay(){
   if(bootEpoch!==epoch||!active)return;void bridge.flush();void loadCatalog();await loadPublication();if(bootEpoch!==epoch||!active)return;
   api('/config').then(data=>{integrated.value=Boolean(data.integrated);rebostEnabled.value=Boolean(data.rebost);banksEnabled.value=Boolean(data.banks);mountAccount(data.commonsBase);try{const url=new URL(data.commonsUrl);if(data.demo&&['http:','https:'].includes(url.protocol)&&!url.username&&!url.password)demoUrl.value=url.href;}catch{}}).catch(()=>{});
   const id=location.pathname.match(new RegExp('^'+base+'/([A-Za-z0-9]{8})$'))?.[1]||new URLSearchParams(location.search).get('activity');
-  if(id){try{if(!/^[A-Za-z0-9]{8}$/.test(id))throw Error();const data=await api('/activities/'+id);if(bootEpoch!==epoch||!active)return;saved.value=data;await loadPublication();if(bootEpoch!==epoch||!active)return;form.value=hydrate(data);drafts[form.value.type]=form.value;view.value='previewPanel';message.value='saved';}catch{formError.value=t('libraryError');}}
+  if(id){try{if(!/^[A-Za-z0-9]{8}$/.test(id))throw Object.assign(Error(),{status:404});const data=await api('/activities/'+id);if(bootEpoch!==epoch||!active)return;saved.value=data;await loadPublication();if(bootEpoch!==epoch||!active)return;form.value=hydrate(data);drafts[form.value.type]=form.value;view.value='previewPanel';message.value='saved';}catch(error){formError.value=t(error.status===404?'activityMissing':'activityError');}}
   else{try{const draft=JSON.parse(localStorage.getItem(DRAFT)||'null');if(draft&&TYPES.includes(draft.type)&&(!draft._owner||draft._owner===capabilities.value.actor)){form.value=hydrate(draft);drafts[form.value.type]=form.value;}}catch{localStorage.removeItem(DRAFT);}}
   ready.value=true;document.documentElement.dataset.playReady='true';if(view.value==='home')void loadLatest();
  }
@@ -163,6 +163,14 @@ export function usePlay(){
   await nextTick();document.getElementById('playApp')?.removeAttribute('hidden');void loadCatalog();if(view.value==='library')void loadLibrary();if(view.value==='home')void loadLatest();
  }
 
+ // En canviar de pantalla, el focus i el títol de la finestra van a la nova vista.
+ watch(view,async()=>{
+  await nextTick();if(!active)return;
+  const heading=[...document.querySelectorAll('#playApp main h1')].find(node=>node.offsetParent);
+  if(!heading)return;
+  document.title=(view.value==='home'?'':heading.textContent.trim()+' · ')+'EduTicTac Play';
+  if(ready.value){heading.tabIndex=-1;heading.focus();}
+ });
  function online(){void bridge.flush();}
  onMounted(()=>{void boot();window.addEventListener('online',online);window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);window.addEventListener('popstate',popstate);window.addEventListener('edutictac:sessionchange',sessionChanged);});
  onBeforeUnmount(()=>{hide();window.removeEventListener('online',online);window.removeEventListener('pagehide',hide);window.removeEventListener('pageshow',show);window.removeEventListener('popstate',popstate);window.removeEventListener('edutictac:sessionchange',sessionChanged);});

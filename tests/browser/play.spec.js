@@ -55,7 +55,7 @@ test('comparte una actividad con código QR desde el guardado y la biblioteca', 
   await page.locator('#libraryFilter').click();
   const card = page.locator('#libraryList article').filter({ hasText: title });
   await expect(card).toHaveCount(1);
-  await card.locator('[aria-label="Mostrar código QR para compartir"]').click();
+  await card.locator('[aria-label^="Mostrar código QR para compartir"]').click();
   await expect(page.locator('.qr-url')).toHaveValue(new RegExp(`/play/${id}$`));
 });
 
@@ -82,7 +82,7 @@ test('solo el creador puede abrir el editor de una actividad guardada', async ({
 });
 
 test('el token de administración permite borrar desde dentro de una actividad abierta desde la biblioteca', async ({ page, request }) => {
-  const title = `Admin dentro ${Date.now()}`;
+  const title = `Admin dentro ${Date.now()} ${Math.random().toString(36).slice(2, 8)}`;
   const created = await request.post('/play/api/activities', { data: { type: 'true-false', title, question: 'El agua moja.', correct: true } });
   const id = (await created.json()).id;
   await openPlay(page);

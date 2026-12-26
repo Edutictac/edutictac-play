@@ -1,6 +1,6 @@
 <script setup>
 import {ref,watch,onBeforeUnmount,nextTick} from 'vue';
-const props=defineProps({base:String,activity:Object,onStatement:Function,loadingLabel:{type:String,default:'Cargando actividad…'}});
+const props=defineProps({base:String,activity:Object,onStatement:Function,loadingLabel:{type:String,default:'Cargando actividad…'},fullscreenLabels:{type:Array,default:null}});
 const container=ref(),error=ref(false),loading=ref(true);let sequence=0,cleanup=()=>{};
 async function runtime(){
  if(!window._h5pReady)window._h5pReady=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=props.base+'/assets/main.bundle.js';script.onload=()=>{window._h5pCtor=window.H5PStandalone;resolve();};script.onerror=()=>{window._h5pReady=null;reject(new Error('runtime'));};document.head.append(script);});
@@ -11,12 +11,15 @@ watch(()=>props.activity?.id,async id=>{
  try{
   const lib=await runtime();if(token!==sequence)return;
   const mount=document.createElement('div');mount.id='h5p-container';container.value.replaceChildren(mount);
-  await new lib.H5P(mount,{h5pJsonPath:`${props.base}/api/activities/${id}/h5p`,librariesPath:props.base+'/h5p-libraries',frameJs:props.base+'/assets/frame.bundle.js',frameCss:props.base+'/assets/h5p.css',frame:true,fullScreen:true,assetsRequestFetchOptions:props.activity?.type==='matching'?{cache:'no-cache'}:undefined});
+  await new lib.H5P(mount,{h5pJsonPath:`${props.base}/api/activities/${id}/h5p`,librariesPath:props.base+'/h5p-libraries',frameJs:props.base+'/assets/frame.bundle.js',frameCss:props.base+'/assets/h5p.css',frame:true,fullScreen:true,...(props.fullscreenLabels?{translations:{H5P:{fullscreen:props.fullscreenLabels[0],disableFullscreen:props.fullscreenLabels[1]}}}:{}),assetsRequestFetchOptions:props.activity?.type==='matching'?{cache:'no-cache'}:undefined});
   if(token!==sequence){mount.remove();return;}
   // Els components nous d'arrossegar requerixen el tema per a les capes i anses.
   const frame=mount.querySelector('iframe');let themeObserver;
+  if(frame&&props.activity?.title)frame.title=props.activity.title;
   const watchDragTheme=()=>{
    themeObserver?.disconnect();const doc=frame?.contentDocument;
+   // Sense l'idioma, el lector de pantalla llegiria l'activitat amb veu anglesa.
+   if(doc?.documentElement){doc.documentElement.lang=props.activity?.language||'es';doc.title=props.activity?.title||'';}
    const apply=()=>doc?.querySelectorAll('.h5p-dragquestion').forEach(element=>element.classList.add('h5p-theme'));
    themeObserver=new MutationObserver(apply);
    if(doc?.body)themeObserver.observe(doc.body,{childList:true,subtree:true});apply();
@@ -33,4 +36,4 @@ watch(()=>props.activity?.id,async id=>{
 },{immediate:true});
 onBeforeUnmount(()=>{++sequence;cleanup();});
 </script>
-<template><p v-if="loading" class="player-loading" role="status">{{loadingLabel}}</p><div id="player" ref="container"></div><p v-if="error" role="alert"><slot /></p></template>
+<template><div class="player-area"><p v-if="loading" class="player-loading" role="status">{{loadingLabel}}</p><div id="player" ref="container"></div></div><p v-if="error" role="alert"><slot /></p></template>

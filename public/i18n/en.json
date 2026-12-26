@@ -41,11 +41,13 @@
     "categories": "Add between 2 and 4 categories.",
     "items": "Add between 3 and 12 items and assign their categories.",
     "fillBlanks": "Write text with at least one word between asterisks.",
-    "findWords": "Add 4 to 12 words using letters only.",
+    "findWords": "Add between 4 and 12 words of up to 15 letters, without spaces or symbols.",
     "findWordsUnique": "Do not repeat words.",
     "dialogCards": "Add 3 to 15 complete cards.",
-    "crossword": "Add 4 to 10 words with clues.",
-    "crosswordUnique": "Do not repeat words."
+    "crossword": "Add between 4 and 10 words with a clue, of up to 20 letters and without spaces or symbols.",
+    "crosswordUnique": "Do not repeat words.",
+    "positions": "Add between 2 and 12 positions.",
+    "tooLarge": "The activity is too large. Use fewer images or sounds."
   },
   "matching": "Matching",
   "matchingHelp": "Match each concept",
@@ -247,7 +249,8 @@
     "upload": "Upload file",
     "change": "Change file",
     "remove": "Remove",
-    "audio": "Audio"
+    "audio": "Audio",
+    "image": "Image"
   },
   "rebost": {
     "eyebrow": "EduTicTac Rebost",
@@ -271,20 +274,29 @@
     "audioError": "This sound cannot be used (OGG, MP3 or WAV, max. 256 KB).",
     "imageError": "This image cannot be used.",
     "open": "Rebost",
-    "sourceRebost": "Rebost"
+    "sourceRebost": "Rebost",
+    "retry": "Try again"
   },
   "banks": {
     "source": "External banks",
     "title": "Choose an image from an external bank",
-    "help": "Free image banks (ARASAAC, Openverse, Wikimedia Commons and The Met). Attribution and licence are shown.",
+    "help": "Free image banks (ARASAAC, Openverse, Wikimedia Commons, The Met, Mulberry and iNaturalist). Attribution and licence are shown.",
     "provider": "Bank",
     "note": "The licence and attribution are saved with the image.",
     "nonCommercial": "Non-commercial use",
-    "error": "Could not reach the external bank.",
-    "imageError": "This bank image cannot be used."
+    "error": "The external bank could not be reached. Try again, choose another bank or upload your own image.",
+    "imageError": "This bank image cannot be used.",
+    "start": "Type a word and press Search.",
+    "timeout": "The image bank is taking too long. Try again, choose another bank or upload your own image.",
+    "rateLimited": "Too many searches in a row. Wait a minute and try again."
   },
   "latestEyebrow": "Library",
   "latestTitle": "Latest additions",
   "librarySeeAll": "See the whole library",
-  "playerLoading": "Loading activity…"
+  "playerLoading": "Loading activity…",
+  "position": "Position",
+  "activityMissing": "This activity does not exist, has expired or you are not allowed to see it.",
+  "activityError": "The activity could not be opened. Try again.",
+  "fullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen"
 }

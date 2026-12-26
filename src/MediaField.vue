@@ -11,7 +11,7 @@ async function file(event){
   try{
     const data=props.kind==='image'?await optimizeImage(selected):await readAudio(selected);
     emit('update:value',data);emit('update:credit','');
-  }catch{emit('error');}
+  }catch{emit('error',props.kind);}
   finally{event.target.value='';emit('busy',-1);}
 }
 function chosen(result){picker.value=false;emit('update:value',result.data);emit('update:credit',result.credit||'');}
@@ -24,13 +24,13 @@ function remove(){emit('update:value','');emit('update:credit','');}
   <audio v-else-if="kind==='audio'&&value" :src="value" controls preload="none"></audio>
   <div class="media-actions">
    <label class="button secondary media-upload">
-    <input ref="input" type="file" :accept="kind==='image'?'image/png,image/jpeg,image/webp':'audio/ogg,audio/mpeg,audio/wav'" hidden @change="file">
-    <span>{{t(value?'media.change':'media.upload')}}</span>
+    <input ref="input" type="file" :accept="kind==='image'?'image/png,image/jpeg,image/webp':'audio/ogg,audio/mpeg,audio/wav'" class="visually-hidden" :aria-label="(label?label+': ':'')+t(value?'media.change':'media.upload')" @change="file">
+    <span aria-hidden="true">{{t(value?'media.change':'media.upload')}}</span>
    </label>
-   <button v-if="rebost" type="button" class="button secondary" @click="picker=true">{{t('rebost.open')}}</button>
+   <button v-if="rebost||(banks&&kind==='image')" type="button" class="button secondary" @click="picker=true">{{t(rebost?'rebost.open':'banks.source')}}</button>
    <button v-if="value" type="button" class="button secondary" @click="remove">{{t('media.remove')}}</button>
   </div>
   <small v-if="credit" class="media-credit">{{credit}}</small>
-  <RebostPicker v-if="picker" :base="base" :t="t" :language="language" :mode="kind==='audio'?'sound':'image'" :banks="banks" @close="picker=false" @select="chosen" />
+  <RebostPicker v-if="picker" :base="base" :t="t" :language="language" :mode="kind==='audio'?'sound':'image'" :rebost="rebost" :banks="banks" @close="picker=false" @select="chosen" />
  </div>
 </template>

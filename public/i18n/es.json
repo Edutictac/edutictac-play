@@ -41,11 +41,13 @@
     "categories": "Añade entre 2 y 4 categorías.",
     "items": "Añade entre 3 y 12 elementos y asigna sus categorías.",
     "fillBlanks": "Escribe un texto con al menos una palabra entre asteriscos.",
-    "findWords": "Añade entre 4 y 12 palabras, solo con letras.",
+    "findWords": "Añade entre 4 y 12 palabras de 15 letras como máximo, sin espacios ni símbolos.",
     "findWordsUnique": "No repitas palabras.",
     "dialogCards": "Añade entre 3 y 15 tarjetas completas.",
-    "crossword": "Añade entre 4 y 10 palabras con pistas.",
-    "crosswordUnique": "No repitas palabras."
+    "crossword": "Añade entre 4 y 10 palabras con pista, de 20 letras como máximo y sin espacios ni símbolos.",
+    "crosswordUnique": "No repitas palabras.",
+    "positions": "Añade entre 2 y 12 posiciones.",
+    "tooLarge": "La actividad ocupa demasiado. Usa menos imágenes o sonidos."
   },
   "matching": "Relacionar",
   "matchingHelp": "Une cada concepto",
@@ -215,14 +217,14 @@
   "reviewsTitle": "Revisar actividades",
   "reviewsEmpty": "No hay actividades para revisar.",
   "reviewOpen": "Revisar",
-  "reviewFeedback": "Comentario para el alumno",
+  "reviewFeedback": "Comentario para quien ha hecho la actividad",
   "reviewApprove": "Aprobar y publicar en el Banco",
   "reviewReturn": "Devolver para corregir",
   "feedbackRequired": "Escribe un comentario para devolver la actividad.",
   "reviewError": "No se pudieron cargar las revisiones.",
   "reviewDecisionError": "No se pudo completar la revisión. Actualiza el estado antes de volver a intentarlo.",
   "reviewApproved": "Actividad aprobada y publicada en el Banco de Recursos.",
-  "reviewReturned": "Actividad devuelta al alumno.",
+  "reviewReturned": "Actividad devuelta para corregir.",
   "reviewWithdrawn": "Actividad retirada del Banco de Recursos.",
   "reviewSubmit": "Enviar a mi docente",
   "reviewSent": "Actividad enviada a tu docente. Todavía no es pública.",
@@ -236,7 +238,7 @@
     "withdrawn": "Retirada"
   },
   "anonymousNotice": "Las actividades guardadas sin cuenta son públicas y caducan automáticamente. Accede desde Commons para trabajar con tu aula.",
-  "loginToSave": "Para guardar en Commons, entra con tu sesión docente o accede desde tu aula como alumno. Puedes previsualizar sin iniciar sesión.",
+  "loginToSave": "Para guardar en Commons, entra con tu sesión docente o accede desde tu aula como alumnado. Puedes previsualizar sin iniciar sesión.",
   "qr": "QR",
   "qrTitle": "Comparte esta actividad",
   "qrHint": "Escanea el código con la cámara del móvil.",
@@ -247,7 +249,8 @@
     "upload": "Subir archivo",
     "change": "Cambiar archivo",
     "remove": "Quitar",
-    "audio": "Audio"
+    "audio": "Audio",
+    "image": "Imagen"
   },
   "rebost": {
     "eyebrow": "EduTicTac Rebost",
@@ -271,20 +274,29 @@
     "audioError": "El sonido no se pudo usar (OGG, MP3 o WAV, máx. 256 KB).",
     "imageError": "La imagen no se pudo usar.",
     "open": "Rebost",
-    "sourceRebost": "Rebost"
+    "sourceRebost": "Rebost",
+    "retry": "Reintentar"
   },
   "banks": {
     "source": "Bancos externos",
     "title": "Elegir una imagen de un banco externo",
-    "help": "Bancos de imágenes libres (ARASAAC, Openverse, Wikimedia Commons y The Met). Mostramos autoría y licencia.",
+    "help": "Bancos de imágenes libres (ARASAAC, Openverse, Wikimedia Commons, The Met, Mulberry e iNaturalist). Mostramos autoría y licencia.",
     "provider": "Banco",
     "note": "La licencia y la autoría se guardan con la imagen.",
     "nonCommercial": "Uso no comercial",
-    "error": "No se pudo consultar el banco externo.",
-    "imageError": "La imagen del banco no se pudo usar."
+    "error": "No se ha podido consultar el banco externo. Vuelve a intentarlo, elige otro banco o sube tu propia imagen.",
+    "imageError": "La imagen del banco no se pudo usar.",
+    "start": "Escribe una palabra y pulsa Buscar.",
+    "timeout": "El banco tarda demasiado en responder. Vuelve a intentarlo, elige otro banco o sube tu propia imagen.",
+    "rateLimited": "Demasiadas búsquedas seguidas. Espera un minuto y vuelve a intentarlo."
   },
   "latestEyebrow": "Biblioteca",
   "latestTitle": "Últimas incorporaciones",
   "librarySeeAll": "Ver toda la biblioteca",
-  "playerLoading": "Cargando actividad…"
+  "playerLoading": "Cargando actividad…",
+  "position": "Posición",
+  "activityMissing": "Esta actividad no existe, ha caducado o no tienes permiso para verla.",
+  "activityError": "No se ha podido abrir la actividad. Vuelve a intentarlo.",
+  "fullscreen": "Pantalla completa",
+  "exitFullscreen": "Salir de la pantalla completa"
 }

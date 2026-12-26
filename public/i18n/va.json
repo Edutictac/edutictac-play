@@ -20,5 +20,7 @@
   "qrHint": "Escaneja el codi amb la càmera del mòbil.",
   "qrNote": "Demo pública: qualsevol persona amb l’enllaç pot obrir-la. No inclogues dades personals.",
   "qrAria": "Mostra el codi QR per a compartir",
-  "qrClose": "Tanca"
+  "qrClose": "Tanca",
+  "libraryOpen": "Vore la biblioteca",
+  "librarySeeAll": "Vore tota la biblioteca"
 }

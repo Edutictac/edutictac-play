@@ -1,4 +1,4 @@
-const CACHE = 'edutictac-play-shell-v16';
+const CACHE = 'edutictac-play-shell-v17';
 const SCOPE = self.registration.scope;
 const SCOPE_PATH = new URL(SCOPE).pathname;
 const SHELL = [
@@ -11,6 +11,7 @@ const SHELL = [
   'manifest.json',
   'i18n/es.json',
   'i18n/ca.json',
+  'i18n/va.json',
   'i18n/en.json',
   'icons/play-192.svg',
   'icons/play-512.svg',

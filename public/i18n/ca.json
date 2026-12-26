@@ -5,7 +5,7 @@
   "multipleChoice": "Qüestionari",
   "multipleChoiceHelp": "Pregunta amb diverses respostes",
   "trueFalse": "Veritable/Fals",
-  "trueFalseHelp": "Una afirmació per comprovar",
+  "trueFalseHelp": "Una afirmació per a comprovar",
   "trueFalseEditor": "Crea el teu veritable/fals",
   "memory": "Memory",
   "memoryHelp": "Troba les parelles",
@@ -41,11 +41,13 @@
     "categories": "Afig entre 2 i 4 categories.",
     "items": "Afig entre 3 i 12 elements i assigna les seues categories.",
     "fillBlanks": "Escriu un text amb almenys una paraula entre asteriscs.",
-    "findWords": "Afig entre 4 i 12 paraules, només amb lletres.",
+    "findWords": "Afig entre 4 i 12 paraules de 15 lletres com a màxim, sense espais ni símbols.",
     "findWordsUnique": "No repetisques paraules.",
     "dialogCards": "Afig entre 3 i 15 targetes completes.",
-    "crossword": "Afig entre 4 i 10 paraules amb pistes.",
-    "crosswordUnique": "No repetisques paraules."
+    "crossword": "Afig entre 4 i 10 paraules amb pista, de 20 lletres com a màxim i sense espais ni símbols.",
+    "crosswordUnique": "No repetisques paraules.",
+    "positions": "Afig entre 2 i 12 posicions.",
+    "tooLarge": "L’activitat ocupa massa. Usa menys imatges o sons."
   },
   "matching": "Relacionar",
   "matchingHelp": "Uneix cada concepte",
@@ -114,7 +116,7 @@
   "dragText": "Arrossegar paraules",
   "dragTextHelp": "Completa el text arrossegant",
   "dragTextEditor": "Crea la teua activitat d’arrossegar paraules",
-  "dragTextText": "Text amb paraules per arrossegar",
+  "dragTextText": "Text amb paraules per a arrossegar",
   "dragTextPlaceholder": "La Terra gira al voltant del *Sol*.",
   "dragTextHint": "Envolta les respostes amb asteriscs: *resposta*",
   "markWords": "Marcar paraules",
@@ -159,7 +161,7 @@
     "pairs": "Relacions (una línia: concepte | relació)",
     "categories": "Categories (separades per comes)",
     "items": "Elements (una línia: text | número de posició/categoria)",
-    "pass": "Percentatge mínim per superar",
+    "pass": "Percentatge mínim per a superar-lo",
     "random": "Barrejar els passos",
     "error": "Afig entre 2 i 10 passos complets."
   },
@@ -215,14 +217,14 @@
   "reviewsTitle": "Revisar activitats",
   "reviewsEmpty": "No hi ha activitats per a revisar.",
   "reviewOpen": "Revisar",
-  "reviewFeedback": "Comentari per a l’alumne",
+  "reviewFeedback": "Comentari per a qui ha fet l’activitat",
   "reviewApprove": "Aprovar i publicar en el Banc",
   "reviewReturn": "Tornar per a corregir",
   "feedbackRequired": "Escriu un comentari per a tornar l’activitat.",
   "reviewError": "No s’han pogut carregar les revisions.",
   "reviewDecisionError": "No s’ha pogut completar la revisió. Actualitza l’estat abans de tornar-ho a intentar.",
   "reviewApproved": "Activitat aprovada i publicada en el Banc de Recursos.",
-  "reviewReturned": "Activitat tornada a l’alumne.",
+  "reviewReturned": "Activitat tornada per a corregir.",
   "reviewWithdrawn": "Activitat retirada del Banc de Recursos.",
   "reviewSubmit": "Enviar al meu docent",
   "reviewSent": "Activitat enviada al teu docent. Encara no és pública.",
@@ -236,7 +238,7 @@
     "withdrawn": "Retirada"
   },
   "anonymousNotice": "Les activitats guardades sense compte són públiques i caduquen automàticament. Accedix des de Commons per a treballar amb la teua aula.",
-  "loginToSave": "Per a guardar en Commons, entra amb la teua sessió docent o accedix des de la teua aula com a alumne. Pots previsualitzar sense iniciar sessió.",
+  "loginToSave": "Per a guardar en Commons, entra amb la teua sessió docent o accedix des de la teua aula com a alumnat. Pots previsualitzar sense iniciar sessió.",
   "qr": "QR",
   "qrTitle": "Comparteix esta activitat",
   "qrHint": "Escaneja el codi amb la càmera del mòbil.",
@@ -247,7 +249,8 @@
     "upload": "Puja un fitxer",
     "change": "Canvia el fitxer",
     "remove": "Trau",
-    "audio": "Àudio"
+    "audio": "Àudio",
+    "image": "Imatge"
   },
   "rebost": {
     "eyebrow": "EduTicTac Rebost",
@@ -271,20 +274,29 @@
     "audioError": "El so no s’ha pogut usar (OGG, MP3 o WAV, màx. 256 KB).",
     "imageError": "La imatge no s’ha pogut usar.",
     "open": "Rebost",
-    "sourceRebost": "Rebost"
+    "sourceRebost": "Rebost",
+    "retry": "Torna-ho a intentar"
   },
   "banks": {
     "source": "Bancs externs",
     "title": "Tria una imatge d’un banc extern",
-    "help": "Bancs d’imatges lliures (ARASAAC, Openverse, Wikimedia Commons i The Met). Mostrem autoria i llicència.",
+    "help": "Bancs d’imatges lliures (ARASAAC, Openverse, Wikimedia Commons, The Met, Mulberry i iNaturalist). Mostrem autoria i llicència.",
     "provider": "Banc",
     "note": "La llicència i l’autoria es guarden amb la imatge.",
     "nonCommercial": "Ús no comercial",
-    "error": "No s’ha pogut consultar el banc extern.",
-    "imageError": "La imatge del banc no s’ha pogut usar."
+    "error": "No s’ha pogut consultar el banc extern. Torna-ho a intentar, tria un altre banc o puja la teua imatge.",
+    "imageError": "La imatge del banc no s’ha pogut usar.",
+    "start": "Escriu una paraula i prem Busca.",
+    "timeout": "El banc tarda massa a respondre. Torna-ho a intentar, tria un altre banc o puja la teua imatge.",
+    "rateLimited": "Massa cerques seguides. Espera un minut i torna-ho a intentar."
   },
   "latestEyebrow": "Biblioteca",
   "latestTitle": "Últimes incorporacions",
   "librarySeeAll": "Veure tota la biblioteca",
-  "playerLoading": "Carregant l’activitat…"
+  "playerLoading": "Carregant l’activitat…",
+  "position": "Posició",
+  "activityMissing": "Esta activitat no existix, ha caducat o no tens permís per a vore-la.",
+  "activityError": "No s’ha pogut obrir l’activitat. Torna-ho a intentar.",
+  "fullscreen": "Pantalla completa",
+  "exitFullscreen": "Ix de la pantalla completa"
 }
