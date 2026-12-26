@@ -37,7 +37,7 @@ def validate_activity(payload: dict) -> tuple[dict | None, list[str]]:
             if not isinstance(child, dict) or str(child.get("type", "")) not in COMPOUND_CHILD_TYPES:
                 errors.append("El reto solo admite actividades educativas compatibles.")
                 continue
-            child_payload = {**child, "language": child.get("language") or language}
+            child_payload = {**child, "language": child.get("language") or ("va" if is_valencian(payload) else language)}
             cleaned_child, child_errors = validate_activity(child_payload)
             if child_errors or cleaned_child is None:
                 errors.extend([f"Paso {len(cleaned_activities) + 1}: {error}" for error in child_errors])
