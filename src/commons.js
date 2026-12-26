@@ -25,6 +25,8 @@ export function commonsBridge(base,onSaved){
  function query(){const p=new URLSearchParams();if(assignmentId)p.set('assignment_id',assignmentId);if(launchContext)p.set('launch_context',launchContext);return p.size?'?'+p:'';}
  async function report(statement,id){
   if(!assignmentId||!id||id.startsWith('preview-'))return;
+  // En un repte, cada pas emet també el seu resultat: la nota de la tasca és només la global.
+  if([statement?.context?.contextActivities?.parent||[]].flat().length)return;
   const result=statement?.result||{},verb=String(statement?.verb?.id||'').split('/').pop();
   if(!['completed','passed','failed'].includes(verb)&&result.completion!==true)return;
   if(!result.score||result.score.raw===undefined||result.score.max===undefined)return;
