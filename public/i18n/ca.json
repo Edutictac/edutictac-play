@@ -79,7 +79,7 @@
   "libraryTokenSave": "Guardar token",
   "libraryAdminHelp": "Amb el token pots esborrar activitats.",
   "testPhaseTitle": "Fase de proves",
-  "testPhaseNotice": "Qualsevol activitat que deses serà pública automàticament durant aquesta fase. No hi incloguis dades personals.",
+  "testPhaseNotice": "Qui tingui l'enllaç podrà obrir l'activitat que desis. A la biblioteca només la veuràs tu, en aquest navegador. No hi incloguis dades personals.",
   "libraryYours": "Teva",
   "deleteActivity": "Esborrar activitat",
   "deleteConfirm": "Esborrar aquesta activitat? No es pot desfer.",

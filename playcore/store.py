@@ -114,6 +114,9 @@ def activity_matches(activity: dict, filters: dict) -> bool:
     identity = filters.get("identity_id", "")
     if activity.get("visibility", "public") != "public" and activity.get("owner_id") != identity:
         return False
+    # Sense compte, l'activitat s'obri amb l'enllaç: només la llisten qui l'ha creada i l'administració.
+    if not activity.get("owner_id") and not filters.get("admin") and not is_owned(activity, filters.get("creator_hash", "")):
+        return False
     for key in ("type", "language", "subject", "educational_stage", "license"):
         value = filters.get(key)
         if value and str(activity.get(key, "")).lower() != value.lower():

@@ -3366,7 +3366,7 @@ function So() {
 				offset: D.offset,
 				q: D.term.trim(),
 				type: D.type
-			}));
+			}), { headers: A.value ? { "X-Admin-Token": A.value } : {} });
 			if (e !== M || t !== j || !P) return;
 			Object.assign(D, {
 				items: n.items,

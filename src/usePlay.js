@@ -80,7 +80,7 @@ export function usePlay(){
  }
  async function loadLibrary(){
   const seq=++librarySeq,current=epoch;library.loading=true;library.error=false;
-  try{const p=new URLSearchParams({limit:'12',offset:library.offset,q:library.term.trim(),type:library.type});const data=await api('/activities?'+p);if(seq!==librarySeq||current!==epoch||!active)return;Object.assign(library,{items:data.items,total:data.total,offset:data.offset,hasMore:data.hasMore});}
+  try{const p=new URLSearchParams({limit:'12',offset:library.offset,q:library.term.trim(),type:library.type});const data=await api('/activities?'+p,{headers:adminToken.value?{'X-Admin-Token':adminToken.value}:{}});if(seq!==librarySeq||current!==epoch||!active)return;Object.assign(library,{items:data.items,total:data.total,offset:data.offset,hasMore:data.hasMore});}
   catch{if(seq===librarySeq&&current===epoch)library.error=true;}
   finally{if(seq===librarySeq)library.loading=false;}
  }

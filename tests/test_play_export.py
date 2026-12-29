@@ -528,7 +528,7 @@ def test_list_activities_is_paginated():
     process = subprocess.Popen(
         ["python3", "server.py"],
         cwd=Path(__file__).parents[1],
-        env={**os.environ, "PORT": "18105", "PLAY_DATA_DIR": str(data_dir)},
+        env={**os.environ, "PORT": "18105", "PLAY_DATA_DIR": str(data_dir), "EDUTICTAC_PLAY_ADMIN_TOKEN": "secret-token"},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -536,15 +536,15 @@ def test_list_activities_is_paginated():
         wait_until_ready(18105)
         for index in range(3):
             _create_activity(18105, f"Actividad {index}")
-        page = json.loads(urllib.request.urlopen("http://127.0.0.1:18105/api/activities?limit=2").read())
+        page = json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18105/api/activities?limit=2", headers={"X-Admin-Token": "secret-token"})).read())
         assert page["total"] == 3
         assert len(page["items"]) == 2
         assert page["hasMore"] is True
         assert {"id", "type", "title", "language", "createdAt"} <= set(page["items"][0])
-        second = json.loads(urllib.request.urlopen("http://127.0.0.1:18105/api/activities?limit=2&offset=2").read())
+        second = json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18105/api/activities?limit=2&offset=2", headers={"X-Admin-Token": "secret-token"})).read())
         assert len(second["items"]) == 1
         assert second["hasMore"] is False
-        filtered = json.loads(urllib.request.urlopen("http://127.0.0.1:18105/api/activities?type=true-false").read())
+        filtered = json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18105/api/activities?type=true-false", headers={"X-Admin-Token": "secret-token"})).read())
         assert filtered["total"] == 0
     finally:
         process.terminate()
@@ -634,8 +634,8 @@ def test_creator_can_delete_own_activity_without_admin_token():
         listed = json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18117/api/activities", headers={"X-Play-Creator": key})).read())
         assert listed["items"][0]["owned"] is True
         anonymous = json.loads(urllib.request.urlopen("http://127.0.0.1:18117/api/activities").read())
-        assert anonymous["items"][0]["owned"] is False
-        assert "owner_key_hash" not in anonymous["items"][0]
+        assert anonymous["total"] == 0
+        assert "owner_key_hash" not in listed["items"][0]
 
         url = f"http://127.0.0.1:18117/api/activities/{activity['id']}"
         with pytest.raises(urllib.error.HTTPError) as forbidden:

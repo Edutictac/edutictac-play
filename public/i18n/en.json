@@ -79,7 +79,7 @@
   "libraryTokenSave": "Save token",
   "libraryAdminHelp": "With the token you can delete activities.",
   "testPhaseTitle": "Testing phase",
-  "testPhaseNotice": "Any activity you save will be public automatically during this phase. Do not include personal data.",
+  "testPhaseNotice": "Anyone with the link can open the activity you save. In the library, only you will see it, in this browser. Do not include personal data.",
   "libraryYours": "Yours",
   "deleteActivity": "Delete activity",
   "deleteConfirm": "Delete this activity? This cannot be undone.",

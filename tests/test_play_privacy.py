@@ -147,3 +147,23 @@ def test_storage_limit_allows_exactly_one_concurrent_save(monkeypatch, tmp_path)
         results = list(pool.map(lambda item: store.save_activity(item, max_bytes=size), items))
     assert results.count(True) == 1
     assert [file.stat().st_size for file in tmp_path.glob("*/activity.json")] == [size]
+
+
+def test_activity_without_account_is_opened_by_link_and_not_listed(server):
+    base = server(EDUTICTAC_PLAY_ADMIN_TOKEN="admin-de-prova")
+
+    def call(path, payload=None, **headers):
+        body = json.dumps(payload).encode() if payload else None
+        with urllib.request.urlopen(urllib.request.Request(base + path, data=body, headers={"Content-Type": "application/json", **headers})) as response:
+            return json.loads(response.read())
+
+    mine, other = {"X-Play-Creator": "clau-de-prova-0001"}, {"X-Play-Creator": "clau-de-prova-0002"}
+    key = call("/api/activities", QUIZ, **mine)["id"]
+    call("/api/activities", QUIZ)
+    for headers in ({}, other, {"X-Admin-Token": "incorrecte"}):
+        listed = call("/api/activities", **headers)
+        assert (listed["items"], listed["total"]) == ([], 0)
+    assert [item["id"] for item in call("/api/activities", **mine)["items"]] == [key]
+    assert call("/api/activities", **{"X-Admin-Token": "admin-de-prova"})["total"] == 2
+    assert call(f"/api/activities/{key}")["title"] == "Prova"
+    assert call(f"/api/activities/{key}/h5p/h5p.json")["title"] == "Prova"

@@ -79,7 +79,7 @@
   "libraryTokenSave": "Guardar token",
   "libraryAdminHelp": "Con el token puedes borrar actividades.",
   "testPhaseTitle": "Fase de pruebas",
-  "testPhaseNotice": "Cualquier actividad que guardes será pública automáticamente durante esta fase. No incluyas datos personales.",
+  "testPhaseNotice": "Quien tenga el enlace podrá abrir la actividad que guardes. En la biblioteca solo la verás tú, en este navegador. No incluyas datos personales.",
   "libraryYours": "Tuya",
   "deleteActivity": "Borrar actividad",
   "deleteConfirm": "¿Borrar esta actividad? No se puede deshacer.",

@@ -142,21 +142,25 @@ test('crear y reproducir un reto con varias actividades', async ({ page }) => {
 
 test('añadir una actividad guardada desde el banco a un reto', async ({ page, request }) => {
   const title = `Actividad del banco ${Date.now()}`;
-  const response = await request.post('/play/api/activities', {
+  await openPlay(page);
+  const creator = await page.evaluate(() => localStorage.getItem('edutictac-play-creator-key'));
+  const save = (name, headers) => request.post('/play/api/activities', {
+    headers,
     data: {
       type: 'multiple-choice',
-      title,
+      title: name,
       question: '¿Qué planeta habitamos?',
       answers: [{ text: 'La Tierra', correct: true }, { text: 'Marte', correct: false }],
     },
   });
-  expect(response.ok()).toBeTruthy();
+  expect((await save(title, { 'X-Play-Creator': creator })).ok()).toBeTruthy();
+  expect((await save(`${title} ajena`, {})).ok()).toBeTruthy();
 
-  await openPlay(page);
   await page.getByRole('button', { name: 'Modo reto' }).click();
   await page.getByRole('button', { name: 'Añadir desde el banco' }).click();
   await expect(page.locator('#compoundBankDialog')).toBeVisible();
   await page.locator('#compoundBankSearch').fill(title);
+  await expect(page.locator('#compoundBankList article')).toHaveCount(1);
   await page.locator('#compoundBankList article').filter({ hasText: title }).getByRole('button', { name: 'Añadir' }).click();
   await expect(page.locator('.compound-step')).toHaveCount(3);
   await expect(page.locator('.compound-step').last().locator('.compound-title')).toHaveValue(title);
@@ -656,7 +660,7 @@ test('reintenta el resultado pendiente al recuperar conexión', async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem('edutictac-play-result-queue'))).toBeNull();
 });
 
-test('biblioteca: lista, filtra y borra actividades con token', async ({ page, request }) => {
+test('biblioteca: las actividades sin cuenta solo se listan y borran con token', async ({ page, request }) => {
   const marker = `Biblio${Date.now().toString(36)}`;
   for (const title of [`${marker} uno`, `${marker} dos`]) {
     await request.post('/play/api/activities', { data: { type: 'multiple-choice', title, question: 'q', answers: [{ text: 'a', correct: true }, { text: 'b', correct: false }] } });
@@ -665,11 +669,11 @@ test('biblioteca: lista, filtra y borra actividades con token', async ({ page, r
   await page.getByRole('button', { name: 'Ver biblioteca' }).click();
   await page.locator('#librarySearch').fill(marker);
   await page.getByRole('button', { name: 'Buscar' }).click();
-  await expect(page.locator('#libraryList .library-card')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Borrar' })).toHaveCount(0);
+  await expect(page.locator('#libraryList .library-card')).toHaveCount(0);
   await page.locator('.library-admin summary').click();
   await page.locator('#libraryToken').fill('test-admin-token');
   await page.getByRole('button', { name: 'Guardar token' }).click();
+  await expect(page.locator('#libraryList .library-card')).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Borrar' })).toHaveCount(2);
   page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Borrar' }).first().click();

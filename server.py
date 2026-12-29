@@ -319,6 +319,8 @@ class Handler(BaseHTTPRequestHandler):
             }
             filters["identity_id"] = self.authenticated_identity_id() or self.identity_id()
             creator_hash = self.creator_hash()
+            filters["creator_hash"] = creator_hash
+            filters["admin"] = self.admin_authorized()
             items, total = list_activities(filters)
             self.send_json(HTTPStatus.OK, {
                 "items": [activity_summary(activity, creator_hash) for activity in items],

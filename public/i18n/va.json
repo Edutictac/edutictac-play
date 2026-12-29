@@ -12,7 +12,7 @@
   "libraryDelete": "Eliminar",
   "deleteActivity": "Eliminar activitat",
   "deleteConfirm": "Vols eliminar esta activitat? No es pot desfer.",
-  "testPhaseNotice": "Qualsevol activitat que guardes serà pública automàticament durant esta fase. No inclogues dades personals.",
+  "testPhaseNotice": "Qui tinga l'enllaç podrà obrir l'activitat que guardes. En la biblioteca només la voràs tu, en este navegador. No inclogues dades personals.",
   "markWordsPlaceholder": "Assenyala els *adjectius* d’esta frase.",
   "dialogCardsHelp": "Repassa conceptes amb targetes",
   "qr": "QR",
