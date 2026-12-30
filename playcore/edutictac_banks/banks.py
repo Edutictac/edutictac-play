@@ -7,13 +7,13 @@ from __future__ import annotations
 import re
 import time
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote
 
 from .errors import BankError
-from .net import MAX_CONTENT, get_json, safe_get
+from .net import MAX_CONTENT, get_json, https_host, safe_get
 from .sniff import image_type, sniff_sound
 from .svg import MAX_SVG, flatten_svg, sanitize_svg
-from .text import NON_FREE, UUID, clean_query, fold, language, plain
+from .text import NON_FREE, UUID, clean_query, fold, language, numeric_id, plain, web_url
 
 ARASAAC, WIKIMEDIA, MET, OPENVERSE = "arasaac", "wikimedia", "met", "openverse"
 MAX_RESULTS = 40
@@ -136,9 +136,8 @@ def english_terms(query: str) -> list[str]:
 
 
 def sound_host_ok(url) -> bool:
-    parts = urlsplit(str(url or ""))
-    host = (parts.hostname or "").lower()
-    return parts.scheme == "https" and any(host == name or host.endswith("." + name) for name in SOUND_HOSTS)
+    host = https_host(url)
+    return any(host == name or host.endswith("." + name) for name in SOUND_HOSTS)
 
 
 class Banks:
@@ -229,9 +228,10 @@ class Banks:
     # --- helpers d'ítem ---
     def item(self, provider, identifier, title, keywords, license, license_url, source_url, credit, media_type):
         base = f"{self.image_prefix}/{provider}/{identifier}"
+        home = next(entry["license_url"] for entry in PROVIDERS if entry["id"] == provider)
         return {"provider": provider, "id": identifier, "title": str(title)[:200], "keywords": list(keywords)[:8],
                 "thumbnail_url": base + "/thumbnail", "content_url": base + "/content", "license": license,
-                "license_url": license_url, "source_url": source_url, "credit": str(credit)[:300],
+                "license_url": web_url(license_url, home), "source_url": web_url(source_url, home), "credit": str(credit)[:300],
                 "media_type": media_type}
 
     @staticmethod
@@ -258,11 +258,11 @@ class Banks:
                 continue
             words = []
             for keyword in row.get("keywords") or []:
-                word = str(keyword.get("keyword", "")).strip() if isinstance(keyword, dict) else ""
+                word = plain(keyword.get("keyword")) if isinstance(keyword, dict) else ""
                 if word and word not in words:
                     words.append(word)
             source = ARASAAC_SOURCE.format(identifier=identifier)
-            item = self.item(ARASAAC, identifier, words[0] if words else text, words, ARASAAC_LICENSE,
+            item = self.item(ARASAAC, identifier, words[0] if words else plain(text), words, ARASAAC_LICENSE,
                              ARASAAC_LICENSE_URL, source, f"{ARASAAC_CREDIT} · {source}", "image/png")
             items.append({**item, "topics": self.arasaac_topics(row)})
         return self.envelope(ARASAAC, items)
@@ -271,19 +271,17 @@ class Banks:
     def arasaac_topics(row: dict) -> list[str]:
         """Temas del pictograma (en inglés), para distinguir los sentidos de una palabra: «ratón» es `mammal` o `hardware`."""
         found = [value for key in ("categories", "tags") for value in (row.get(key) if isinstance(row.get(key), list) else [])]
-        return list(dict.fromkeys(str(value)[:60] for value in found if isinstance(value, str) and value))[:24]
+        return list(dict.fromkeys(plain(value)[:60] for value in found if isinstance(value, str) and value))[:24]
 
     @staticmethod
     def arasaac_urls(identifier: str, size: int):
-        if not identifier.isdigit() or not 0 < int(identifier) <= 10_000_000:
-            raise BankError(422, "bank_invalid_id")
-        yield f"{ARASAAC_STATIC}/{int(identifier)}/{int(identifier)}_{300 if size <= 300 else 500}.png"
+        number = numeric_id(identifier, 10_000_000)
+        yield f"{ARASAAC_STATIC}/{number}/{number}_{300 if size <= 300 else 500}.png"
 
     # --- Mulberry (Global Symbols) ---
     @staticmethod
     def symbols_host_ok(url) -> bool:
-        parts = urlsplit(str(url or ""))
-        return parts.scheme == "https" and (parts.hostname or "").lower() == "globalsymbols.com"
+        return https_host(url) == "globalsymbols.com"
 
     def mulberry_usable(self, row) -> bool:
         picto = row.get("picto") if isinstance(row, dict) else None
@@ -302,9 +300,9 @@ class Banks:
 
         def collect(word: str, code: str) -> None:
             for row in self.mulberry_labels(word, code):
-                title = re.sub(r"\s*,\s*(?:a|para|to)$", "", plain(row.get("text")), flags=re.I) or text
+                title = re.sub(r"\s*,\s*(?:a|para|to)$", "", plain(row.get("text")), flags=re.I) or plain(text)
                 if re.search(rf"\b{re.escape(fold(word))}", fold(title)):  # «gos» no es «fuegos»
-                    found.setdefault(row["picto"]["id"], (row, text.capitalize() if fold(title) == fold(word) else title))
+                    found.setdefault(row["picto"]["id"], (row, plain(text).capitalize() if fold(title) == fold(word) else title))
 
         collect(text, "eng" if lang == "en" else "spa")
         if not found and lang != "en" and fold(text) in icon_terms():
@@ -319,11 +317,10 @@ class Banks:
         return self.envelope(MULBERRY, items)
 
     def mulberry_row(self, identifier: str) -> dict:
-        if not identifier.isdigit() or not 0 < int(identifier) <= 100_000_000:
-            raise BankError(422, "bank_invalid_id")
+        number = numeric_id(identifier, 100_000_000)
         row = self.recall(MULBERRY, identifier)
         if row is None:
-            row = get_json(f"{SYMBOLS_API}/{int(identifier)}")
+            row = get_json(f"{SYMBOLS_API}/{number}")
             if not self.mulberry_usable(row):
                 raise BankError(404, "bank_not_found")
             self.remember(MULBERRY, identifier, row)
@@ -428,7 +425,7 @@ class Banks:
             scientific, common = plain(taxon.get("name")), plain(taxon.get("preferred_common_name"))
             licence, licence_url = INATURALIST_LICENSES[str(photo["license_code"]).lower()]
             items.append(self.item(INATURALIST, int(identifier) if identifier.isdigit() else identifier,
-                                   (common or scientific or text).capitalize(),
+                                   (common or scientific or plain(text)).capitalize(),
                                    [value for value in (common, scientific) if value], licence, licence_url,
                                    self.inaturalist_source(identifier), self.inaturalist_credit(identifier, photo), "image/jpeg"))
         return self.envelope(INATURALIST, items)
@@ -483,7 +480,7 @@ class Banks:
             licence = self.wiki_meta(info, "LicenseShortName") or "Licencia libre"
             if NON_FREE.search(licence):
                 continue
-            title = plain(page.get("title") or text).removeprefix("File:") or text
+            title = plain(page.get("title")).removeprefix("File:") or plain(text)
             self.remember(WIKIMEDIA, str(pageid), info)
             artist = self.wiki_meta(info, "Artist") or "Wikimedia Commons"
             items.append(self.item(
@@ -492,11 +489,10 @@ class Banks:
         return self.envelope(WIKIMEDIA, items)
 
     def wikimedia_urls(self, identifier: str, size: int):
-        if not identifier.isdigit():
-            raise BankError(422, "bank_invalid_id")
+        number = numeric_id(identifier)
         info = self.recall(WIKIMEDIA, identifier)
         if info is None:
-            data = self.wikimedia_info({"action": "query", "format": "json", "pageids": int(identifier), "prop": "imageinfo",
+            data = self.wikimedia_info({"action": "query", "format": "json", "pageids": number, "prop": "imageinfo",
                                         "iiprop": "url|mime|size|extmetadata", "iiurlwidth": 500})
             pages = (data.get("query") or {}).get("pages") or {}
             info = ((pages.get(identifier) or next(iter(pages.values()), {})).get("imageinfo") or [{}])[0]
@@ -509,12 +505,11 @@ class Banks:
 
     # --- The Met ---
     def met_object(self, identifier: str) -> dict:
-        if not identifier.isdigit():
-            raise BankError(422, "bank_invalid_id")
+        number = numeric_id(identifier)
         cached = self.recall(MET, identifier)
         if cached is not None:
             return cached
-        obj = get_json(f"{MET_API}/objects/{int(identifier)}")
+        obj = get_json(f"{MET_API}/objects/{number}")
         if not isinstance(obj, dict) or not obj.get("objectID") or not obj.get("isPublicDomain"):
             raise BankError(404, "bank_not_found")
         self.remember(MET, identifier, obj)
@@ -547,7 +542,7 @@ class Banks:
     # --- Openverse ---
     @staticmethod
     def ov_license(row: dict) -> str:
-        code, version = str(row.get("license") or "").strip().lower(), str(row.get("license_version") or "").strip()
+        code, version = str(row.get("license") or "").strip().lower(), plain(row.get("license_version"))
         return "CC0 1.0" if code == "cc0" else (f"CC {code.upper()} {version}".strip() if code else "Licencia Creative Commons")
 
     def search_openverse(self, text: str, lang: str) -> dict:
@@ -571,7 +566,7 @@ class Banks:
                 name = plain(tag.get("name")) if isinstance(tag, dict) else ""
                 if name and name not in tags:
                     tags.append(name)
-            items.append(self.item(OPENVERSE, identifier, plain(row.get("title")) or text, tags, licence,
+            items.append(self.item(OPENVERSE, identifier, plain(row.get("title")) or plain(text), tags, licence,
                                    str(row.get("license_url") or "https://openverse.org"),
                                    str(row.get("foreign_landing_url") or row.get("detail_url") or "https://openverse.org"),
                                    credit, "image/jpeg"))
@@ -602,7 +597,8 @@ class Banks:
         for identifier in merged[:24]:
             prefix, name = ICON_ID.match(identifier).group("prefix", "name")
             label, author, licence, licence_url = ICON_SETS[prefix]
-            items.append(self.item(ICONS, identifier, name.replace("-", " ").capitalize(), words, licence, licence_url,
+            items.append(self.item(ICONS, identifier, name.replace("-", " ").capitalize(), [plain(word) for word in words],
+                                   licence, licence_url,
                                    f"https://icon-sets.iconify.design/{prefix}/{name}/",
                                    f"{label} · {author} · {licence} · Iconify", self.icon_media_type))
         return self.envelope(ICONS, items)
@@ -659,9 +655,7 @@ class Banks:
         """Crédito de un recurso. Las búsquedas dejan los metadatos en caché; si faltan, se piden al proveedor."""
         identifier = str(identifier)
         if provider == ARASAAC:
-            if not identifier.isdigit() or not 0 < int(identifier) <= 10_000_000:
-                raise BankError(422, "bank_invalid_id")
-            return f"{ARASAAC_CREDIT} · {ARASAAC_SOURCE.format(identifier=int(identifier))}"[:300]
+            return f"{ARASAAC_CREDIT} · {ARASAAC_SOURCE.format(identifier=numeric_id(identifier, 10_000_000))}"[:300]
         if provider == MULBERRY:
             self.mulberry_row(identifier)
             return MULBERRY_CREDIT
